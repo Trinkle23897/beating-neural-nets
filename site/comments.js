@@ -6,7 +6,10 @@
   const sections = [...document.querySelectorAll('.comments')];
 
   async function get(path) {
-    const response = await fetch(api + path, { credentials: 'omit', cache: 'no-store' });
+    const response = await fetch(api + path, {
+      credentials: 'omit', cache: 'no-store',
+      headers: { Accept: 'application/vnd.github.full+json' },
+    });
     if (!response.ok) throw new Error('GitHub ' + response.status, { cause: response.status });
     return response.json();
   }
@@ -40,18 +43,7 @@
       content.append(link(item.html_url, item.title, 'comment-title'));
     }
 
-    // Render reader submissions as plain text, with links for HTTP(S) URLs.
-    if (item.body?.trim()) {
-      const body = element('p', '');
-      for (const part of item.body.trim().split(/(https?:\/\/[^\s<>"']+)/g)) {
-        if (/^https?:\/\//.test(part)) {
-          const a = link(part, part);
-          a.rel = 'nofollow ugc';
-          body.append(a);
-        } else body.append(part);
-      }
-      content.append(body);
-    }
+    if (item.body?.trim()) content.append(renderCommentBody(item));
     if (replies) {
       const actions = element('div', 'comment-actions');
       if (!item.locked) actions.append(link(item.html_url + '#new_comment_field', zh ? '回复' : 'Reply'));

@@ -15,7 +15,7 @@
 .comments .comment > img { align-self: start; width: 100%; aspect-ratio: 1; object-fit: cover; margin: 0; border-radius: 50% }
 .comment-info a:first-child, .comments .comment-title { color: var(--ink); font-weight: 650 }
 .comment-title { display: block; margin-top: .2rem; font-size: 1.05rem }
-.comment p { white-space: pre-wrap; margin-top: .4rem }
+.comment-body { margin-top: .4rem }
 .comment-actions { margin-top: .6rem; gap: 1rem }
 .replies { padding-left: .85rem; margin-top: .9rem; border-left: 2px solid var(--faint) }
 .replies .comment { grid-template-columns: 1.8rem minmax(0,1fr); padding-block: .5rem; border: 0; font-size: .93rem }
