@@ -100,11 +100,14 @@ def comparison():
     return scores, predictions
 
 
-def replay(split, query, models, data):
+def replay(split, query, models, data, reference=None):
     for name in models:
         weights = HERE / "weights" / split / name
         with query.open("rb") as images:
-            command = ["sh", "-c", 'exec "$0" 3<"$1"', str(HERE / "run"), str(weights)]
+            if reference is None:
+                command = ["sh", "-c", 'exec "$0" 3<"$1"', str(HERE / "run"), str(weights)]
+            else:
+                command = [str(reference.resolve()), str(weights)]
             pred = subprocess.check_output(command, stdin=images)
         require(pred == bytes(data[split][name]), f"replay mismatch for {name}")
         print(f"Replayed {split}/{name}.")
@@ -113,12 +116,16 @@ def replay(split, query, models, data):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--replay", nargs=2, metavar=("val|test", "QUERY_X"))
+    parser.add_argument("--reference", type=Path, metavar="BINARY",
+                        help="Use the reference.c checker for --replay on a CPU without AMX")
     args = parser.parse_args()
+    if args.reference and not args.replay:
+        parser.error("--reference requires --replay")
     scores, data = comparison()
     nets = [model for (s, model), r in scores.items() if s == "test" and "torch_top1" in r]
     if args.replay:
         split, path = args.replay
-        replay(split, Path(path), nets, data)
+        replay(split, Path(path), nets, data, args.reference)
 
     print("| Classifier | Validation bytes | Validation | Test bytes | Test |")
     print("| --- | ---: | ---: | ---: | ---: |")

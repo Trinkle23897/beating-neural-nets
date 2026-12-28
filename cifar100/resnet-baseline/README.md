@@ -17,7 +17,7 @@ From this directory on Linux with Intel AMX (e.g. Sapphire Rapids)
     wc -c run weights/test/r24-w16-q3
     ./run 3<weights/test/r24-w16-q3 <../no-imports/results/example.rgb | od -An -tu1
 
-You should see **3,788 + 59,664 = 63,452 bytes** and the prediction **68** (mountain). It needs just the two files you counted. The 3-bit weights, decompressor, image normalization, network layout and per-channel scales are all in there.
+You should see **3,788 + 59,664 = 63,452 bytes** and the prediction **68** (road). The photo is a mountain (class 49), so this is a mistake. It needs just the two files you counted. The 3-bit weights, decompressor, image normalization, network layout and per-channel scales are all in there.
 
 To check all 10,000 predictions, download and unpack the [official CIFAR-100 Python archive](https://www.cs.toronto.edu/~kriz/cifar.html), then run
 
@@ -28,6 +28,18 @@ To check all 10,000 predictions, download and unpack the [official CIFAR-100 Pyt
     "$gitpath/../no-imports/run" score pred
 
 The expected count is **6,808**. Use `data val` in a fresh directory with the weights from `weights/val/` for validation. Each output byte is one fine-class ID, in input order.
+
+### Replay without Intel AMX
+
+The [reference checker](reference.c) reads the same packed weights on little-endian CPUs with a C compiler that supports `_Float16` (e.g. Apple Clang). Run from this directory, keeping the published `run` file in place.
+
+    tmp=$(mktemp -d)
+    cc -O3 reference.c -o "$tmp/reference"
+    "$tmp/reference" weights/test/r24-w16-q3 <../no-imports/results/example.rgb | od -An -tu1
+
+Expect **68** again. Replace the sample with `query.x` and redirect the output to `pred` to score a whole split as above. The checker shares the weight decoder, normalization and network layout with the AMX program. It accumulates even and odd products separately for each 32-channel tile to reproduce the rounding order. Avoid `-ffast-math`, which can reorder sums.
+
+This is a slower way to verify the archived predictions. The reported sizes still count the original executable and weights.
 
 ## What counts as a byte?
 
@@ -60,7 +72,7 @@ To check both families against their recorded predictions on any machine with Py
 
 This prints one table with a validation and test byte count for every accuracy. It checks that both families scored the same images, in the same order, against the same labels. It also checks every released ResNet executable and weight file against the [size and SHA-256 ledger](results/payloads.tsv). Only weights above 1 MB use Git LFS.
 
-On an AMX machine, add `--replay test /path/to/query.x` or `--replay val /path/to/query.x` to rerun every ResNet and check the predictions byte for byte. The [score ledger](results/scores.tsv) gives correct counts, totals and prediction hashes. To regenerate the SVG, run `python3 plot.py test >test.svg` or use `val`.
+On an AMX machine, add `--replay test /path/to/query.x` or `--replay val /path/to/query.x` to rerun every ResNet and check the predictions byte for byte. For the same check without AMX, add `--reference "$tmp/reference"` to either replay command. The [score ledger](results/scores.tsv) gives correct counts, totals and prediction hashes. To regenerate the SVG, run `python3 plot.py test >test.svg` or use `val`.
 
 ## What was held fixed?
 

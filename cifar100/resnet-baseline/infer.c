@@ -76,10 +76,14 @@ static void load_layer(Layer *l,int ci,int co,int k,int stride) {
 }
 
 static B normalized[3][256];
+#ifdef R100_REFERENCE
+static void load_model(const Byte *m,L size) {
+#else
 static void load_model(void) {
     L size=ask(8,3,0,2);
     if (size<48 || size>(1L<<30)) quit(65);
     const Byte *m=map(size,1,2,3);
+#endif
     unsigned width=m[4], stages=m[5], offset=load32(m+12);
     if (load32(m)!=0x30303152 || !width || width>128 || !stages || stages>4 ||
         offset<40 || offset%2 || offset>=size) quit(65);
@@ -114,6 +118,11 @@ static void load_model(void) {
 
 // Fork gives each worker private scratch arrays. Weights are shared.
 static B features[MAX_FEATURES], hidden[MAX_FEATURES], skip[MAX_FEATURES];
+#ifdef R100_REFERENCE
+static float output[MAX_FEATURES];
+static B input[32*32*32];
+static void convolve(const Layer *,const B *,B *,int,const B *,int);
+#else
 static B patches[9*MAX_FEATURES], zero[1024];
 static float output[MAX_FEATURES] __attribute__((aligned(64)));
 static B input[32*32*32];
@@ -151,6 +160,8 @@ static void convolve(const Layer *l,const B *x,B *dst,int side,const B *residual
     }
 }
 
+#endif
+
 static Byte *photos,*pred;
 static void classify(int i) {
     for (int p=0;p<1024;p++)
@@ -181,6 +192,7 @@ static void classify(int i) {
     pred[i]=best;
 }
 
+#ifndef R100_REFERENCE
 int run(void) {
     start();
     load_model();
@@ -191,3 +203,4 @@ int run(void) {
     ship(pred,count,1);
     return 0;
 }
+#endif
