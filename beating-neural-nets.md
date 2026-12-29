@@ -115,7 +115,7 @@ policy 只看公开的观测和当前步数，可以自己记历史。它读不�
 
 我只给了个能交互的宇树的灵巧手环境，没给任何仓库里面的 human demo 和 reward。最后用 HL 搓了 [365 字节的 Python](unitree/365b.py)，让灵巧手接住从空中掉下来的笔，再转上一分钟，[成功率 89.2%](https://trinkle23897.github.io/beating-neural-nets/#zh-appendix-unitree)。甚至还具有一定的泛化能力，当笔粗了 10% 之后成功率还有 85%。拿之前的转笔轨迹，**CPU 只花了 1.3 秒**就算出了[新的握法](unitree/365b-thick.py)，成功率又到了 90%。
 
-<video src="figures/pen-spin.mp4" poster="figures/pen-spin.jpg" width="1088" height="612" autoplay muted loop playsinline controls aria-label="灵巧手接住从空中掉下来的笔，循环做 8 个手势让笔转起来。"><a href="figures/pen-spin.mp4">灵巧手接住从空中掉下来的笔，循环做 8 个手势让笔转起来。</a></video>
+<video src="figures/pen-spin.mp4?v=10" poster="figures/pen-spin.jpg" width="1088" height="612" autoplay muted loop playsinline controls aria-label="灵巧手接住落笔，用 8 个手势循环转笔。笔加粗 10% 后，红字标出了为调整握法改动的关节角。"><a href="figures/pen-spin.mp4?v=10">灵巧手接住落笔，用 8 个手势循环转笔。笔加粗 10% 后，红字标出了为调整握法改动的关节角。</a></video>
 
 不过，Montezuma’s Revenge 我半年前好歹还打了 400 分。ImageNet 我当时连怎么下手都想不出来。
 

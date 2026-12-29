@@ -115,7 +115,7 @@ The policy sees the public observation and the step count. It can keep its own h
 
 All I gave the agent was Unitree’s simulated hand to play with. No human demos or rewards from the repo. With HL, I got [365 bytes of Python](unitree/365b.py) to catch a falling pen and spin it for a minute [89.2% of the time](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-unitree). It even generalized a bit. I made the pen 10% thicker and the same code still worked 85% of the time. I fed the script the trajectory from an earlier spin. In **1.3 seconds on a CPU**, it worked out [a new grip](unitree/365b-thick.py) that brought the success rate back up to 90%.
 
-<video src="figures/pen-spin.mp4" poster="figures/pen-spin.jpg" width="1088" height="612" autoplay muted loop playsinline controls aria-label="A robotic hand catches a falling pen and cycles through eight poses to keep it spinning."><a href="figures/pen-spin.mp4">A robotic hand catches a falling pen and cycles through eight poses to keep it spinning.</a></video>
+<video src="figures/pen-spin.mp4?v=10" poster="figures/pen-spin.jpg" width="1088" height="612" autoplay muted loop playsinline controls aria-label="A robotic hand catches a falling pen and cycles through eight poses to keep it spinning. Red characters show which joint angles change for a 10% thicker pen."><a href="figures/pen-spin.mp4?v=10">A robotic hand catches a falling pen and cycles through eight poses to keep it spinning. Red characters show which joint angles change for a 10% thicker pen.</a></video>
 
 At least I’d managed to score 400 points on Montezuma’s Revenge six months ago. With ImageNet, I didn’t even know where to start.
 
