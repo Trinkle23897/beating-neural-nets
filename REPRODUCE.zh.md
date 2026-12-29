@@ -106,6 +106,28 @@ python3 env/halfcheetah.py
 
 新版在 macOS arm64 和 Linux x86-64 上的均分都是 14,921.29。旧版去掉规划后，原表记录的是 macOS 上的 4,785.30，Linux 上复测为 3,976.97。正文的 11,837 来自 [LBG 带在线规划的版本](https://trinkle23897.github.io/learning-beyond-gradients/#zh-halfcheetah-staged-tree-mpc)。
 
+### 灵巧手转笔
+
+[这 365 字节](unitree/365b.py)里存了 8 个手势，每个手势有 22 个关节角。程序根据笔刚下落时的高度和朝向，决定从哪儿开始循环。之后每 120 毫秒换一个手势，再也不用看笔。
+
+迭代时，程序根据仿真里笔的位置、朝向和转过的角度给自己打分。宇树原来的任务是把笔放在手里，跟着示范转。我改成从空中接住笔，怎么转都行。视频里两边用的是同一组 1,024 次随机落笔，365 字节的程序成功了 913 次（89.2%），宇树的网络加上参考动作选择器成功了 71 次（6.9%）。
+
+把笔从 16 mm 换成 17.6 mm，原版成功了 869 次（84.9%），[调整握法后](unitree/365b-thick.py)成功了 923 次（90.1%）。1.3 秒是脚本读取原笔的 8 秒仿真轨迹、计算新关节角并写出代码的用时。没拿粗笔练过一次。
+
+[评测脚本](unitree/eval.py)和仿真场景都在仓库的 `unitree/` 目录下。单独建一个 Python 3.12 环境，用 CPU 就能跑。默认测另一组 128 次落笔，成功率会有波动。
+
+~~~sh
+git lfs pull -I unitree/scene.npz
+python -m pip install numpy==2.2.6 mujoco==3.15.0
+python unitree/eval.py
+python unitree/eval.py --thick
+python unitree/eval.py --thick unitree/365b-thick.py
+~~~
+
+手腕固定，每次从随机高度和角度松开笔。手要碰到笔，60 秒内笔不能落地，还得转够 10 个有效净圈。反着转会抵消，笔竖起来转几乎不算。
+
+想自己迭代，把 `unitree/365b.py` 复制成 `unitree/mine.py`，改完跑 `python unitree/eval.py unitree/mine.py`，默认都用种子 845230 到 845357。加 `--view --trials 1` 看一次，macOS 上打开仿真窗口用 `mjpython`。
+
 ## ImageNet
 
 <details markdown="1">

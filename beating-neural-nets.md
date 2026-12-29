@@ -111,6 +111,12 @@ action = policy(obs, step)
 
 policy 只看公开的观测和当前步数，可以自己记历史。它读不到 `env` 的内部状态，不调用 NN，运行时连一个 token 都不用。
 
+*12 月 28 日补记*　我发完这篇文章 4 天后，宇树[宣布开源灵巧手转笔的仿真环境](https://www.youtube.com/watch?v=JhUED_pOjqc)。[6.3 Astra](https://help.openai.com/en/articles/9624314-model-release-notes) 发布得更早，不用担心它在预训练时就见过[宇树这套代码](https://github.com/unitreerobotics/unitree_dex5s_pen_spin)。
+
+我只给了个能交互的宇树的灵巧手环境，没给任何仓库里面的 human demo 和 reward。最后用 HL 搓了 [365 字节的 Python](unitree/365b.py)，让灵巧手接住从空中掉下来的笔，再转上一分钟，[成功率 89.2%](https://trinkle23897.github.io/beating-neural-nets/#zh-appendix-unitree)。甚至还具有一定的泛化能力，当笔粗了 10% 之后成功率还有 85%。拿之前的转笔轨迹，**CPU 只花了 1.3 秒**就算出了[新的握法](unitree/365b-thick.py)，成功率又到了 90%。
+
+<video src="figures/pen-spin.mp4" poster="figures/pen-spin.jpg" width="1088" height="612" autoplay muted loop playsinline controls aria-label="灵巧手接住从空中掉下来的笔，循环做 8 个手势让笔转起来。"><a href="figures/pen-spin.mp4">灵巧手接住从空中掉下来的笔，循环做 8 个手势让笔转起来。</a></video>
+
 不过，Montezuma’s Revenge 我半年前好歹还打了 400 分。ImageNet 我当时连怎么下手都想不出来。
 
 ### Beating AlexNet Without a Neural Net

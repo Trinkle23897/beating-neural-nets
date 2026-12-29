@@ -15,6 +15,7 @@ python3 go/replay.py
 | --- | --- |
 | [Atari](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-atari) | [Run the players](env/README.md#atari), [57 comparisons](results/atari57.csv) and [episode scores and seeds](results/atari-openings.csv) |
 | [MuJoCo](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-mujoco) | [All 11 policies and commands](env/README.md#mujoco), [paired comparisons](results/mujoco11.csv), [2,816 episodes](results/mujoco-episodes.csv) and [five HalfCheetah starts](results/halfcheetah.csv) |
+| [Pen spinning](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-unitree) | [365-byte policy](unitree/365b.py) and [how to compare your own](unitree/) on 128 fixed drops |
 | [ImageNet](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-imagenet) | [`imagenet/`](imagenet/) contains both classifiers, training recipes, label maps, per-image ranks and latency. |
 | [Beyond ImageNet](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-beyond-imagenet) | [`four-cv-tasks/`](four-cv-tasks/) compares the code policy with CNNs trained from scratch on classification, one-shot recognition, segmentation and depth prediction. |
 | [19×19 Go](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-go) | [Development and held-out results](results/go.csv), selected C++ players, weights and records for the last fitted updates |

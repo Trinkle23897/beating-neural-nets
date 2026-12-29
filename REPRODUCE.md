@@ -106,6 +106,28 @@ python3 env/halfcheetah.py
 
 The new controller averaged 14,921.29 on both macOS arm64 and Linux x86-64. The old controller without planning averaged 4,785.30 in the archived macOS run and 3,976.97 in the Linux replay. The 11,837 quoted in the article came from [LBG with online planning](https://trinkle23897.github.io/learning-beyond-gradients/#en-halfcheetah-staged-tree-mpc).
 
+### Pen spinning
+
+[The 365 bytes](unitree/365b.py) encode eight poses of 22 joints each. The pen’s height and orientation at release tell the hand where to start in the loop. It switches poses every 120 ms without looking again.
+
+During iteration, the program scored its own attempts using the pen’s position, orientation and rotation in simulation. Unitree trained its network to follow a demonstration with the pen already in hand. In my test, the hand has to catch the pen first and can then spin it any way it likes. In the video, both controllers faced the same 1,024 drops. The 365-byte program passed 913 (89.2%). Unitree’s network with a reference selector passed 71 (6.9%).
+
+On the same drops with a 17.6 mm pen in place of the 16 mm one, the original program passed 869 times (84.9%) and the [adjusted grip](unitree/365b-thick.py) passed 923 times (90.1%). The 1.3 seconds covered reading eight seconds of simulated motion with the original pen, computing new joint angles and writing the code. The hand got no practice drops with the thicker pen.
+
+The [evaluator](unitree/eval.py) and both scenes are in the repository’s `unitree/` directory. Use a fresh Python 3.12 environment. The CPU evaluator defaults to a separate set of 128 drops, so expect some variation in the success rate.
+
+~~~sh
+git lfs pull -I unitree/scene.npz
+python -m pip install numpy==2.2.6 mujoco==3.15.0
+python unitree/eval.py
+python unitree/eval.py --thick
+python unitree/eval.py --thick unitree/365b-thick.py
+~~~
+
+The wrist stays fixed while the pen drops from a random height and angle. The hand must touch the pen, keep it off the floor for 60 seconds and make at least 10 effective turns. Reversals cancel and near-vertical spins barely count.
+
+To try your own changes, copy `unitree/365b.py` to `unitree/mine.py`, edit it and run `python unitree/eval.py unitree/mine.py`. Both runs use seeds 845230–845357. Add `--view --trials 1` to watch one drop. Use `mjpython` for the viewer on macOS.
+
 ## ImageNet
 
 <details markdown="1">
