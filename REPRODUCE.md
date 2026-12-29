@@ -15,6 +15,7 @@ To have Astra write a new program, start a separate session for each letter. 6.3
 | 6.3 Astra · Round 1 | [W, Z](prompts/imagenet/6.3/base.md) / [X, Y](prompts/imagenet/6.3/extended.md) | [Original](prompts/imagenet/6.3/original/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-1/task.md) · [LBG excerpt](prompts/imagenet/6.3/lbg.md) |
 | 6.3 Astra · Round 2 | [S, T](prompts/imagenet/6.3/base.md) | [Original](prompts/imagenet/6.3/original/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-2/task.md) · [LBG excerpt](prompts/imagenet/6.3/lbg.md) |
 | 6.3 Astra · Round 2 | [R, U](prompts/imagenet/6.3/revised.md) | [Revised](prompts/imagenet/6.3/revised/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-2/task.md) · [LBG excerpt](prompts/imagenet/6.3/lbg.md) |
+| Pen spinning · Independent run | [Initial prompt](prompts/unitree/prompt.txt) · [Follow-up](prompts/unitree/followup.txt) | No task-specific skill | [Task](prompts/unitree/TASK.md) · [Simulator](prompts/unitree/arena.py) · [Setup](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-unitree) |
 | 19×19 Go · Both versions | [From scratch](prompts/go/prompt.txt) | [skill.md](prompts/go/skill.md) | [API.md](prompts/go/API.md) |
 
 The Go prompt, all skills and the LBG readings are the original Chinese inputs. The longer ImageNet prompts and task files retain the search instructions, constraints and deliverables with machine and scheduling details removed. The Go API describes the public runner. See [ImageNet](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-imagenet) and [Go](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-go) for the setup. A new search can produce a different program. To verify the published scores, [check the recorded results](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-verify).
@@ -107,6 +108,23 @@ python3 env/halfcheetah.py
 The new controller averaged 14,921.29 on both macOS arm64 and Linux x86-64. The old controller without planning averaged 4,785.30 in the archived macOS run and 3,976.97 in the Linux replay. The 11,837 quoted in the article came from [LBG with online planning](https://trinkle23897.github.io/learning-beyond-gradients/#en-halfcheetah-staged-tree-mpc).
 
 ### Pen spinning
+
+<details markdown="1">
+<summary>How do I rerun the independent experiment with 6.3 Astra?</summary>
+
+Use a fresh Python 3.12 environment on Linux with an NVIDIA GPU. From the repository root, install the [dependencies](prompts/unitree/requirements.txt) and run the [setup script](prompts/unitree/prepare.py) to put the task and the 16 mm pen simulator in a new directory.
+
+~~~sh
+git lfs pull -I unitree/scene.npz
+python -m pip install -r prompts/unitree/requirements.txt
+python prompts/unitree/prepare.py ../pen-run
+~~~
+
+Start a fresh session with access only to `pen-run` and send the [initial prompt](prompts/unitree/prompt.txt). The agent can try actions, inspect its own trajectories and design its own scoring function. Once it has a working version, send the [follow-up on speed and code size](prompts/unitree/followup.txt).
+
+After the agent freezes its submission, evaluate `plan(eye)` from `freeze/nominal/policy.py` on 1,024 fresh drops using the [task rules](prompts/unitree/TASK.md). The CPU commands below run the programs from the video.
+
+</details>
 
 [The 365 bytes](unitree/365b.py) encode eight poses of 22 joints each. The pen’s height and orientation at release tell the hand where to start in the loop. It switches poses every 120 ms without looking again.
 

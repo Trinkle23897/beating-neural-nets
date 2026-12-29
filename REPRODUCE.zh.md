@@ -15,6 +15,7 @@
 | 6.3 Astra · 第一轮 | [W、Z](prompts/imagenet/6.3/base.md) / [X、Y](prompts/imagenet/6.3/extended.md) | [原版](prompts/imagenet/6.3/original/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-1/task.md) · [LBG 节选](prompts/imagenet/6.3/lbg.md) |
 | 6.3 Astra · 第二轮 | [S、T](prompts/imagenet/6.3/base.md) | [原版](prompts/imagenet/6.3/original/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-2/task.md) · [LBG 节选](prompts/imagenet/6.3/lbg.md) |
 | 6.3 Astra · 第二轮 | [R、U](prompts/imagenet/6.3/revised.md) | [修订版](prompts/imagenet/6.3/revised/explore-policy/SKILL.md) | [task.md](prompts/imagenet/6.3/round-2/task.md) · [LBG 节选](prompts/imagenet/6.3/lbg.md) |
+| 灵巧手转笔 · 独立实验 | [起始 prompt](prompts/unitree/prompt.txt) · [后续要求](prompts/unitree/followup.txt) | 无任务专用 skill | [任务](prompts/unitree/TASK.md) · [仿真](prompts/unitree/arena.py) · [准备步骤](https://trinkle23897.github.io/beating-neural-nets/#zh-appendix-unitree) |
 | 十九路围棋 · 两版共用 | [从零开始](prompts/go/prompt.txt) | [skill.md](prompts/go/skill.md) | [API.md](prompts/go/API.md) |
 
 围棋的 prompt、所有 skill 和 LBG 阅读材料都保留原文。ImageNet 的长 prompt 和任务说明保留了方法、限制和交付要求，删去了机器配置和调度细节。围棋的 API 按仓库里的接口重写。具体步骤见 [ImageNet](https://trinkle23897.github.io/beating-neural-nets/#zh-appendix-imagenet) 和[围棋](https://trinkle23897.github.io/beating-neural-nets/#zh-appendix-go)。每次生成的程序可能不同。如果只想[核对分数](https://trinkle23897.github.io/beating-neural-nets/#zh-appendix-verify)，不用重跑 HL。
@@ -107,6 +108,23 @@ python3 env/halfcheetah.py
 新版在 macOS arm64 和 Linux x86-64 上的均分都是 14,921.29。旧版去掉规划后，原表记录的是 macOS 上的 4,785.30，Linux 上复测为 3,976.97。正文的 11,837 来自 [LBG 带在线规划的版本](https://trinkle23897.github.io/learning-beyond-gradients/#zh-halfcheetah-staged-tree-mpc)。
 
 ### 灵巧手转笔
+
+<details markdown="1">
+<summary>怎么让 6.3 Astra 从零做一遍？</summary>
+
+在有 NVIDIA GPU 的 Linux 机器上，新建一个 Python 3.12 环境。从仓库根目录安装[依赖](prompts/unitree/requirements.txt)，再用[脚本](prompts/unitree/prepare.py)单独导出任务说明和 16 mm 笔的仿真环境。
+
+~~~sh
+git lfs pull -I unitree/scene.npz
+python -m pip install -r prompts/unitree/requirements.txt
+python prompts/unitree/prepare.py ../pen-run
+~~~
+
+新开一个会话，只让它访问 `pen-run`，发这份[起始 prompt](prompts/unitree/prompt.txt)。让它自己试动作、看轨迹、想办法打分。跑出第一版后，再发[关于转速和代码长度的补充要求](prompts/unitree/followup.txt)。
+
+定稿后，用 `freeze/nominal/policy.py` 的 `plan(eye)` 在另外 1,024 次随机落笔上独立评测，按[任务说明](prompts/unitree/TASK.md)计分。下面的 CPU 命令用来跑视频里的成品。
+
+</details>
 
 [这 365 字节](unitree/365b.py)里存了 8 个手势，每个手势有 22 个关节角。程序根据笔刚下落时的高度和朝向，决定从哪儿开始循环。之后每 120 毫秒换一个手势，再也不用看笔。
 

@@ -800,9 +800,9 @@ button.switch-language {
 <pre><code class="language-python">action = policy(obs, step)
 </code></pre>
 <p>The policy sees the public observation and the step count. It can keep its own history. It can’t peek inside <code>env</code>, never calls a neural network and doesn’t use a single token at runtime.</p>
-<p><em>Dec 28 update.</em> Four days after I published this post, <a href="https://www.youtube.com/watch?v=JhUED_pOjqc">Unitree announced it was open-sourcing its pen-spinning environment</a>. <a href="https://help.openai.com/en/articles/9624314-model-release-notes">6.3 Astra</a> came out even earlier, so I’m not worried about it having seen <a href="https://github.com/unitreerobotics/unitree_dex5s_pen_spin">Unitree’s code</a> during pretraining.</p>
-<p>All I gave the agent was Unitree’s simulated hand to play with. No human demos or rewards from the repo. With HL, I got <a href="unitree/365b.py">365 bytes of Python</a> to catch a falling pen and spin it for a minute <a href="#en-appendix-unitree">89.2% of the time</a>. It even generalized a bit. I made the pen 10% thicker and the same code still worked 85% of the time. I fed the script the trajectory from an earlier spin. In <strong>1.3 seconds on a CPU</strong>, it worked out <a href="unitree/365b-thick.py">a new grip</a> that brought the success rate back up to 90%.</p>
-<video aria-label="A robotic hand catches a falling pen and cycles through eight poses to keep it spinning. Red characters show which joint angles change for a 10% thicker pen." autoplay="" controls="" height="612" loop="" muted="" playsinline="" poster="figures/pen-spin.jpg" src="figures/pen-spin.mp4?v=10" width="1088"><a href="figures/pen-spin.mp4?v=10">A robotic hand catches a falling pen and cycles through eight poses to keep it spinning. Red characters show which joint angles change for a 10% thicker pen.</a></video>
+<p><em>Dec 28 update.</em> Four days after I published this post, <a href="https://x.com/UnitreeRobotics/status/2137506962111955271">Unitree announced it was open-sourcing its pen-spinning environment</a>. <a href="https://help.openai.com/en/articles/9624314-model-release-notes">6.3 Astra</a> came out even earlier, so I’m not worried about it having seen <a href="https://github.com/unitreerobotics/unitree_dex5s_pen_spin">Unitree’s code</a> during pretraining.</p>
+<p>All I gave the agent was Unitree’s simulated hand to play with. No human demos or rewards from the repo. With HL, I got <a href="unitree/365b.py">365 bytes of Python</a> to catch a falling pen and spin it for a minute <a href="#en-appendix-unitree">89.2% of the time</a>. It even generalized a bit. I made the pen 10% thicker and the same code still worked 85% of the time. I fed the script the trajectory from an earlier spin. In <strong>1.3 seconds</strong>, it worked out <a href="unitree/365b-thick.py">a new grip</a> that brought the success rate back up to 90%.</p>
+<video aria-label="A robotic hand catches a falling pen and cycles through eight poses to keep it spinning. Red characters show which joint angles change for a 10% thicker pen." autoplay="" controls="" height="612" loop="" muted="" playsinline="" poster="figures/pen-spin.jpg" src="figures/pen-spin.mp4?v=11" width="1088"><a href="figures/pen-spin.mp4?v=11">A robotic hand catches a falling pen and cycles through eight poses to keep it spinning. Red characters show which joint angles change for a 10% thicker pen.</a></video>
 <p>At least I’d managed to score 400 points on Montezuma’s Revenge six months ago. With ImageNet, I didn’t even know where to start.</p>
 <h3 id="en-imagenet"><a aria-label="Beating AlexNet Without a Neural Net" class="section-link" href="#en-imagenet">#</a>Beating AlexNet Without a Neural Net</h3>
 <p>I opened two fresh sessions, one with 6.2 Astra and one with 6.3 Astra. I asked them to start from scratch on <a href="https://arxiv.org/abs/1409.0575">ImageNet-1K</a> and get the highest top-1 accuracy they could. Their programs couldn’t use neural nets, pretrained features or gradient descent, even during training. I left the choice of algorithm up to them. Both picked <a href="https://link.springer.com/article/10.1007/s11263-013-0636-x">Fisher vectors</a> to extract features and <a href="https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf">ridge regression</a> for classification.</p>
@@ -1224,6 +1224,12 @@ And why is there still so much room to compress neural nets? My guess is that th
 <td style="text-align: left;"><a href="prompts/imagenet/6.3/round-2/task.md">task.md</a> · <a href="prompts/imagenet/6.3/lbg.md">LBG excerpt</a></td>
 </tr>
 <tr>
+<td style="text-align: left;">Pen spinning · Independent run</td>
+<td style="text-align: left;"><a href="prompts/unitree/prompt.txt">Initial prompt</a> · <a href="prompts/unitree/followup.txt">Follow-up</a></td>
+<td style="text-align: left;">No task-specific skill</td>
+<td style="text-align: left;"><a href="prompts/unitree/TASK.md">Task</a> · <a href="prompts/unitree/arena.py">Simulator</a> · <a href="#en-appendix-unitree">Setup</a></td>
+</tr>
+<tr>
 <td style="text-align: left;">19×19 Go · Both versions</td>
 <td style="text-align: left;"><a href="prompts/go/prompt.txt">From scratch</a></td>
 <td style="text-align: left;"><a href="prompts/go/skill.md">skill.md</a></td>
@@ -1336,6 +1342,16 @@ python3 env/halfcheetah.py
 </code></pre>
 <p>The new controller averaged 14,921.29 on both macOS arm64 and Linux x86-64. The old controller without planning averaged 4,785.30 in the archived macOS run and 3,976.97 in the Linux replay. The 11,837 quoted in the article came from <a href="https://trinkle23897.github.io/learning-beyond-gradients/#en-halfcheetah-staged-tree-mpc">LBG with online planning</a>.</p>
 <h4 id="en-appendix-unitree"><a aria-label="Pen spinning" class="section-link" href="#en-appendix-unitree">#</a>Pen spinning</h4>
+<details>
+<summary>How do I rerun the independent experiment with 6.3 Astra?</summary>
+<p>Use a fresh Python 3.12 environment on Linux with an NVIDIA GPU. From the repository root, install the <a href="prompts/unitree/requirements.txt">dependencies</a> and run the <a href="prompts/unitree/prepare.py">setup script</a> to put the task and the 16 mm pen simulator in a new directory.</p>
+<pre><code class="language-sh">git lfs pull -I unitree/scene.npz
+python -m pip install -r prompts/unitree/requirements.txt
+python prompts/unitree/prepare.py ../pen-run
+</code></pre>
+<p>Start a fresh session with access only to <code>pen-run</code> and send the <a href="prompts/unitree/prompt.txt">initial prompt</a>. The agent can try actions, inspect its own trajectories and design its own scoring function. Once it has a working version, send the <a href="prompts/unitree/followup.txt">follow-up on speed and code size</a>.</p>
+<p>After the agent freezes its submission, evaluate <code>plan(eye)</code> from <code>freeze/nominal/policy.py</code> on 1,024 fresh drops using the <a href="prompts/unitree/TASK.md">task rules</a>. The CPU commands below run the programs from the video.</p>
+</details>
 <p><a href="unitree/365b.py">The 365 bytes</a> encode eight poses of 22 joints each. The pen’s height and orientation at release tell the hand where to start in the loop. It switches poses every 120 ms without looking again.</p>
 <p>During iteration, the program scored its own attempts using the pen’s position, orientation and rotation in simulation. Unitree trained its network to follow a demonstration with the pen already in hand. In my test, the hand has to catch the pen first and can then spin it any way it likes. In the video, both controllers faced the same 1,024 drops. The 365-byte program passed 913 (89.2%). Unitree’s network with a reference selector passed 71 (6.9%).</p>
 <p>On the same drops with a 17.6 mm pen in place of the 16 mm one, the original program passed 869 times (84.9%) and the <a href="unitree/365b-thick.py">adjusted grip</a> passed 923 times (90.1%). The 1.3 seconds covered reading eight seconds of simulated motion with the original pen, computing new joint angles and writing the code. The hand got no practice drops with the thicker pen.</p>
@@ -1739,9 +1755,9 @@ cd "$(mktemp -d)"
 <pre><code class="language-python">action = policy(obs, step)
 </code></pre>
 <p>policy 只看公开的观测和当前步数，可以自己记历史。它读不到 <code>env</code> 的内部状态，不调用 NN，运行时连一个 token 都不用。</p>
-<p><em>12 月 28 日补记</em>　我发完这篇文章 4 天后，宇树<a href="https://www.youtube.com/watch?v=JhUED_pOjqc">宣布开源灵巧手转笔的仿真环境</a>。<a href="https://help.openai.com/en/articles/9624314-model-release-notes">6.3 Astra</a> 发布得更早，不用担心它在预训练时就见过<a href="https://github.com/unitreerobotics/unitree_dex5s_pen_spin">宇树这套代码</a>。</p>
-<p>我只给了个能交互的宇树的灵巧手环境，没给任何仓库里面的 human demo 和 reward。最后用 HL 搓了 <a href="unitree/365b.py">365 字节的 Python</a>，让灵巧手接住从空中掉下来的笔，再转上一分钟，<a href="#zh-appendix-unitree">成功率 89.2%</a>。甚至还具有一定的泛化能力，当笔粗了 10% 之后成功率还有 85%。拿之前的转笔轨迹，<strong>CPU 只花了 1.3 秒</strong>就算出了<a href="unitree/365b-thick.py">新的握法</a>，成功率又到了 90%。</p>
-<video aria-label="灵巧手接住落笔，用 8 个手势循环转笔。笔加粗 10% 后，红字标出了为调整握法改动的关节角。" autoplay="" controls="" height="612" loop="" muted="" playsinline="" poster="figures/pen-spin.jpg" src="figures/pen-spin.mp4?v=10" width="1088"><a href="figures/pen-spin.mp4?v=10">灵巧手接住落笔，用 8 个手势循环转笔。笔加粗 10% 后，红字标出了为调整握法改动的关节角。</a></video>
+<p><em>12 月 28 日补记</em>　我发完这篇文章 4 天后，宇树<a href="https://x.com/UnitreeRobotics/status/2137506962111955271">宣布开源灵巧手转笔的仿真环境</a>。<a href="https://help.openai.com/en/articles/9624314-model-release-notes">6.3 Astra</a> 发布得更早，不用担心它在预训练时就见过<a href="https://github.com/unitreerobotics/unitree_dex5s_pen_spin">宇树这套代码</a>。</p>
+<p>我只给了个能交互的宇树的灵巧手环境，没给任何仓库里面的 human demo 和 reward。最后用 HL 搓了 <a href="unitree/365b.py">365 字节的 Python</a>，让灵巧手接住从空中掉下来的笔，再转上一分钟，<a href="#zh-appendix-unitree">成功率 89.2%</a>。甚至还具有一定的泛化能力，当笔粗了 10% 之后成功率还有 85%。拿之前的转笔轨迹，<strong>只花了 1.3 秒</strong>就算出了<a href="unitree/365b-thick.py">新的握法</a>，成功率又到了 90%。</p>
+<video aria-label="灵巧手接住落笔，用 8 个手势循环转笔。笔加粗 10% 后，红字标出了为调整握法改动的关节角。" autoplay="" controls="" height="612" loop="" muted="" playsinline="" poster="figures/pen-spin.jpg" src="figures/pen-spin.mp4?v=11" width="1088"><a href="figures/pen-spin.mp4?v=11">灵巧手接住落笔，用 8 个手势循环转笔。笔加粗 10% 后，红字标出了为调整握法改动的关节角。</a></video>
 <p>不过，Montezuma’s Revenge 我半年前好歹还打了 400 分。ImageNet 我当时连怎么下手都想不出来。</p>
 <h3 id="zh-imagenet"><a aria-label="Beating AlexNet Without a Neural Net" class="section-link" href="#zh-imagenet">#</a>Beating AlexNet Without a Neural Net</h3>
 <p>这次我给 6.2 Astra 和 6.3 Astra 各开了个新会话，让它们从零做 <a href="https://arxiv.org/abs/1409.0575">ImageNet-1K</a> 分类，Top-1 越高越好。交出来的程序从训练到推理都不能用 NN、预训练特征或梯度下降。我没指定算法，结果它俩都选了 <a href="https://link.springer.com/article/10.1007/s11263-013-0636-x">Fisher Vector</a> 来提特征，用 <a href="https://homepages.math.uic.edu/~lreyzin/papers/ridge.pdf">ridge regression</a> 来分类。</p>
@@ -2163,6 +2179,12 @@ for c in range(1000):
 <td style="text-align: left;"><a href="prompts/imagenet/6.3/round-2/task.md">task.md</a> · <a href="prompts/imagenet/6.3/lbg.md">LBG 节选</a></td>
 </tr>
 <tr>
+<td style="text-align: left;">灵巧手转笔 · 独立实验</td>
+<td style="text-align: left;"><a href="prompts/unitree/prompt.txt">起始 prompt</a> · <a href="prompts/unitree/followup.txt">后续要求</a></td>
+<td style="text-align: left;">无任务专用 skill</td>
+<td style="text-align: left;"><a href="prompts/unitree/TASK.md">任务</a> · <a href="prompts/unitree/arena.py">仿真</a> · <a href="#zh-appendix-unitree">准备步骤</a></td>
+</tr>
+<tr>
 <td style="text-align: left;">十九路围棋 · 两版共用</td>
 <td style="text-align: left;"><a href="prompts/go/prompt.txt">从零开始</a></td>
 <td style="text-align: left;"><a href="prompts/go/skill.md">skill.md</a></td>
@@ -2275,6 +2297,16 @@ python3 env/halfcheetah.py
 </code></pre>
 <p>新版在 macOS arm64 和 Linux x86-64 上的均分都是 14,921.29。旧版去掉规划后，原表记录的是 macOS 上的 4,785.30，Linux 上复测为 3,976.97。正文的 11,837 来自 <a href="https://trinkle23897.github.io/learning-beyond-gradients/#zh-halfcheetah-staged-tree-mpc">LBG 带在线规划的版本</a>。</p>
 <h4 id="zh-appendix-unitree"><a aria-label="灵巧手转笔" class="section-link" href="#zh-appendix-unitree">#</a>灵巧手转笔</h4>
+<details>
+<summary>怎么让 6.3 Astra 从零做一遍？</summary>
+<p>在有 NVIDIA GPU 的 Linux 机器上，新建一个 Python 3.12 环境。从仓库根目录安装<a href="prompts/unitree/requirements.txt">依赖</a>，再用<a href="prompts/unitree/prepare.py">脚本</a>单独导出任务说明和 16 mm 笔的仿真环境。</p>
+<pre><code class="language-sh">git lfs pull -I unitree/scene.npz
+python -m pip install -r prompts/unitree/requirements.txt
+python prompts/unitree/prepare.py ../pen-run
+</code></pre>
+<p>新开一个会话，只让它访问 <code>pen-run</code>，发这份<a href="prompts/unitree/prompt.txt">起始 prompt</a>。让它自己试动作、看轨迹、想办法打分。跑出第一版后，再发<a href="prompts/unitree/followup.txt">关于转速和代码长度的补充要求</a>。</p>
+<p>定稿后，用 <code>freeze/nominal/policy.py</code> 的 <code>plan(eye)</code> 在另外 1,024 次随机落笔上独立评测，按<a href="prompts/unitree/TASK.md">任务说明</a>计分。下面的 CPU 命令用来跑视频里的成品。</p>
+</details>
 <p><a href="unitree/365b.py">这 365 字节</a>里存了 8 个手势，每个手势有 22 个关节角。程序根据笔刚下落时的高度和朝向，决定从哪儿开始循环。之后每 120 毫秒换一个手势，再也不用看笔。</p>
 <p>迭代时，程序根据仿真里笔的位置、朝向和转过的角度给自己打分。宇树原来的任务是把笔放在手里，跟着示范转。我改成从空中接住笔，怎么转都行。视频里两边用的是同一组 1,024 次随机落笔，365 字节的程序成功了 913 次（89.2%），宇树的网络加上参考动作选择器成功了 71 次（6.9%）。</p>
 <p>把笔从 16 mm 换成 17.6 mm，原版成功了 869 次（84.9%），<a href="unitree/365b-thick.py">调整握法后</a>成功了 923 次（90.1%）。1.3 秒是脚本读取原笔的 8 秒仿真轨迹、计算新关节角并写出代码的用时。没拿粗笔练过一次。</p>
