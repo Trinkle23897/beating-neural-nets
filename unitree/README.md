@@ -41,6 +41,8 @@ Most misses come from where the pen lands. With only the landing point moved to 
 | 16 mm | 1,024 | 899 (87.8%) | **963 (94.0%)** | 99 / 35 |
 | 17.6 mm | 512 | 434 (84.8%) | **489 (95.5%)** | 70 / 15 |
 
+The 365-byte column is `365b.py` for both pens. The adjusted `365b-thick.py` above is the stronger baseline for the thicker pen, and it hasn't been run on these drops.
+
 Both policies got the same drops, 60 seconds each, and the new one was fixed beforehand. Both diameters were used while choosing it, so only the drops are new. [Every drop](1000b.csv) is recorded.
 
 The numbers were tuned in simulation with help from a small learned predictor of dropped pens. The predictor is not part of the policy. As in the baseline, about 12.5% of the joint targets lie beyond the joint limits.
