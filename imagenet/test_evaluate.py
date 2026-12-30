@@ -1,15 +1,18 @@
 """Run with python -m unittest imagenet.test_evaluate from the repository root."""
 
 import csv
+import io
 import subprocess
 import sys
 import unittest
 from argparse import Namespace
+from contextlib import redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import torch
+from PIL import ImageFile
 
 from imagenet import evaluate
 
@@ -71,6 +74,57 @@ class Devices(unittest.TestCase):
 
 
 class Inference(unittest.TestCase):
+    def require_weights(self):
+        with (evaluate.ROOT / "6.3/model/data.pt").open("rb") as f:
+            if f.read(7) == b"version":
+                self.skipTest("Run git lfs pull -I imagenet/6.3/model/data.pt")
+
+    def test_legacy_cuda_submission(self):
+        # A refit may import a sibling module and only accept load(directory).
+        photo = evaluate.ROOT.parent / "figures/pen-spin.jpg"
+        with TemporaryDirectory() as directory:
+            folder = Path(directory)
+            (folder / "model.py").write_text(
+                "from sibling import predict\n"
+                "def load(directory):\n"
+                "    return predict\n"
+            )
+            (folder / "sibling.py").write_text("def predict(rgb): return [4, 3, 2, 1, 0]\n")
+            for version in ("6.2", "6.3"):
+                argv = ["evaluate.py", version, str(photo), "--weights", directory]
+                with (
+                    self.subTest(version=version),
+                    patch.object(torch.cuda, "is_available", return_value=True),
+                    patch.object(torch, "set_num_threads"),
+                    patch.object(torch, "set_grad_enabled"),
+                    patch.object(ImageFile, "LOAD_TRUNCATED_IMAGES", True),
+                    patch.object(sys, "argv", argv),
+                    patch.object(sys, "path", sys.path.copy()),
+                    patch.dict(sys.modules),
+                    redirect_stdout(io.StringIO()) as output,
+                ):
+                    sys.modules.pop("model", None)
+                    evaluate.main()
+                    ids = [int(row.split()[0]) for row in output.getvalue().splitlines()]
+                    self.assertEqual(ids, [4, 3, 2, 1, 0])
+
+    @unittest.skipUnless(torch.cuda.is_available(), "requires a CUDA GPU")
+    def test_cuda_matches_frozen_classifier(self):
+        self.require_weights()
+        root = evaluate.ROOT
+        release = root / "6.3"
+        photo = root.parent / "figures/pen-spin.jpg"
+        command = [sys.executable, root / "evaluate.py", "6.3", photo]
+        # Use the original CUDA-only code with the same final weights.
+        with TemporaryDirectory() as directory:
+            folder = Path(directory)
+            (folder / "model.py").symlink_to(release / "training/choice/model.py")
+            (folder / "data.pt").symlink_to(release / "model/data.pt")
+            expected = subprocess.check_output(command + ["--weights", directory])
+            actual = subprocess.check_output(command + ["--device", "cuda"])
+            self.assertEqual(len(expected.splitlines()), 5)
+            self.assertEqual(actual, expected)
+
     def test_local_heuristic_uses_the_selected_device(self):
         with TemporaryDirectory() as directory:
             folder = Path(directory)
@@ -80,14 +134,12 @@ class Inference(unittest.TestCase):
                 "    return lambda rgb: [5, 4, 3, 2, 1]\n"
             )
             args = Namespace(model="6.3", weights=folder)
-            predict = evaluate.load(args, torch, None, torch.device("cpu"))
+            predict = evaluate.load_portable(args, torch.device("cpu"))
             self.assertEqual(predict(None), [5, 4, 3, 2, 1])
 
     def test_cpu_photo(self):
+        self.require_weights()
         root = evaluate.ROOT
-        with (root / "6.3/model/data.pt").open("rb") as f:
-            if f.read(7) == b"version":
-                self.skipTest("Run git lfs pull -I imagenet/6.3/model/data.pt")
         photo = root.parent / "cifar100/no-imports/results/example.png"
         output = subprocess.check_output(
             [sys.executable, root / "evaluate.py", "6.3", photo, "--device", "cpu"],

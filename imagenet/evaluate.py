@@ -32,26 +32,33 @@ def synchronize(torch, device):
         torch.mps.synchronize()
 
 
-def load(args, torch, Image, device):
+def load_portable(args, device):
+    """Load 6.3 on CPU or MPS without changing the CUDA submission interface."""
+    release = ROOT / "6.3"
+    folder = (args.weights or release / "model").resolve()
+    source = folder / "model.py"
+    if args.weights:
+        # refit.sh copies the frozen CUDA-only choice/model.py into submission/.
+        frozen = release / "training/choice/model.py"
+        if frozen.is_file() and source.read_bytes() == frozen.read_bytes():
+            source = release / "model/model.py"
+    else:
+        with (folder / "data.pt").open("rb") as f:
+            if f.read(40).startswith(b"version https://git-lfs.github.com/"):
+                raise ValueError("Run git lfs pull -I imagenet/6.3/model/data.pt first.")
+    spec = importlib.util.spec_from_file_location("model", source)
+    model = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(model)
+    return model.load(str(folder), device=device)
+
+
+def load(args, torch, np, Image):
     if args.model in ("6.2", "6.3"):
-        release = ROOT / args.model
-        folder = (args.weights or release / "model").resolve()
-        source = folder / "model.py"
-        if args.model == "6.3" and not args.weights:
-            with (folder / "data.pt").open("rb") as f:
-                if f.read(40).startswith(b"version https://git-lfs.github.com/"):
-                    raise ValueError("Run git lfs pull -I imagenet/6.3/model/data.pt first.")
-        if args.weights and device.type != "cuda":
-            # refit.sh copies the frozen CUDA-only choice/model.py into submission/.
-            frozen = release / "training/choice/model.py"
-            if frozen.is_file() and source.read_bytes() == frozen.read_bytes():
-                source = release / "model/model.py"
-        spec = importlib.util.spec_from_file_location("model", source)
-        model = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(model)
-        if args.model == "6.3" and device.type != "cuda":
-            return model.load(str(folder), device=device)
-        return model.load(str(folder))
+        folder = args.weights or (ROOT / args.model / "model")
+        sys.path.insert(0, str(folder.resolve()))
+        import model
+
+        return model.load(str(folder.resolve()))
     from torchvision import models
 
     weights, build = {
@@ -102,7 +109,10 @@ def main():
     try:
         device = select_device(torch, args.model, args.device)
         print(f"Inference device: {device.type}", file=sys.stderr)
-        predict = load(args, torch, Image, device)
+        if device.type == "cuda":
+            predict = load(args, torch, np, Image)
+        else:
+            predict = load_portable(args, device)
     except (ValueError, FileNotFoundError) as exc:
         p.error(str(exc))
     meta = ROOT / (args.model if args.model in ("6.2", "6.3") else "6.3") / "evaluation"
