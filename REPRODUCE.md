@@ -187,6 +187,8 @@ python3 imagenet/evaluate.py 6.3 photo.jpg --device mps
 python3 imagenet/evaluate.py 6.3 photo.jpg --device cpu
 ~~~
 
+To try writing a new heuristic classifier on a Mac, use the optional [small-scale coding prompt](prompts/imagenet/6.3/mac.md) with a few classes from your own ImageNet training data. It keeps the original class IDs and uses a local development split. Only load trusted submission directories with `--weights` as this executes their Python code. The released model above needs no prompt or refit.
+
 The published CUDA runs used Python 3.12, CUDA 13, PyTorch 2.11, NumPy 2.3.5 and Pillow 12. On other devices, 6.3 casts the rounded half-precision inputs to FP32 for two matrix products. Rankings and timing may vary across devices. To request the original CUDA path, add `--device cuda`.
 
 ~~~sh

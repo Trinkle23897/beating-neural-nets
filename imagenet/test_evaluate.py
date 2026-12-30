@@ -4,6 +4,9 @@ import csv
 import subprocess
 import sys
 import unittest
+from argparse import Namespace
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import torch
@@ -68,6 +71,18 @@ class Devices(unittest.TestCase):
 
 
 class Inference(unittest.TestCase):
+    def test_local_heuristic_uses_the_selected_device(self):
+        with TemporaryDirectory() as directory:
+            folder = Path(directory)
+            (folder / "model.py").write_text(
+                "def load(directory, device=None):\n"
+                "    assert device.type == 'cpu'\n"
+                "    return lambda rgb: [5, 4, 3, 2, 1]\n"
+            )
+            args = Namespace(model="6.3", weights=folder)
+            predict = evaluate.load(args, torch, None, torch.device("cpu"))
+            self.assertEqual(predict(None), [5, 4, 3, 2, 1])
+
     def test_cpu_photo(self):
         root = evaluate.ROOT
         with (root / "6.3/model/data.pt").open("rb") as f:

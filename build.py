@@ -90,6 +90,7 @@ PUBLIC = (
     "prompts/imagenet/6.3/base.md",
     "prompts/imagenet/6.3/extended.md",
     "prompts/imagenet/6.3/lbg.md",
+    "prompts/imagenet/6.3/mac.md",
     "prompts/imagenet/6.3/original/explore-policy/SKILL.md",
     "prompts/imagenet/6.3/revised.md",
     "prompts/imagenet/6.3/revised/explore-policy/SKILL.md",

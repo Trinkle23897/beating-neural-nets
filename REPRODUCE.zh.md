@@ -187,6 +187,8 @@ python3 imagenet/evaluate.py 6.3 photo.jpg --device mps
 python3 imagenet/evaluate.py 6.3 photo.jpg --device cpu
 ~~~
 
+想在 Mac 上从零写一个新分类器，可以用自己的 ImageNet 训练图挑几个类别，试试[小规模编程提示](prompts/imagenet/6.3/mac.md)。练习保留原始类别编号，单独划分开发集。`--weights` 会执行提交目录里的 Python 代码，请只加载可信的目录。直接运行上面的成品无需提示或重训。
+
 原实验环境为 Python 3.12、CUDA 13、PyTorch 2.11、NumPy 2.3.5 和 Pillow 12。在其他设备上，6.3 的两处矩阵乘法会把已舍入的半精度输入转成 FP32 再计算。不同设备的排序和耗时可能有差异。要使用原实验的 CUDA 路径，加上 `--device cuda`。
 
 ~~~sh

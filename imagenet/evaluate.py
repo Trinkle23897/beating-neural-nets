@@ -43,11 +43,9 @@ def load(args, torch, Image, device):
                     raise ValueError("Run git lfs pull -I imagenet/6.3/model/data.pt first.")
         if args.weights and device.type != "cuda":
             # refit.sh copies the frozen CUDA-only choice/model.py into submission/.
-            code = source.read_bytes()
-            source = release / "model/model.py"
             frozen = release / "training/choice/model.py"
-            if code not in (source.read_bytes(), frozen.read_bytes()):
-                raise ValueError("Use --device cuda for a custom 6.3 submission.")
+            if frozen.is_file() and source.read_bytes() == frozen.read_bytes():
+                source = release / "model/model.py"
         spec = importlib.util.spec_from_file_location("model", source)
         model = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(model)
@@ -82,7 +80,7 @@ def main():
         "images", type=Path, help="One photo, or a directory of validation JPEGs"
     )
     p.add_argument(
-        "--weights", type=Path, help="Optional refitted HL submission directory"
+        "--weights", type=Path, help="Trusted HL submission directory (executes its model.py)"
     )
     p.add_argument("--save", type=Path, help="Write new per-image results to this CSV")
     p.add_argument(
