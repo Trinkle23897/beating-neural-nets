@@ -36,14 +36,12 @@ Most misses come from where the pen lands. With only the landing point moved to 
 
 [1000b.py](1000b.py) does. While the pen falls, it leans the fingers toward the landing point and adjusts the start of the loop, both as one smooth function of landing point and heading. The lean ends as the pen arrives. After that it runs an eight-pose loop like the baseline's, with new angles for the thumb only.
 
-| Pen | Drops | 365 bytes | 1,000 bytes | Saved / lost |
-| --- | ---: | ---: | ---: | ---: |
-| 16 mm | 1,024 | 899 (87.8%) | **963 (94.0%)** | 99 / 35 |
-| 17.6 mm | 512 | 434 (84.8%) | **489 (95.5%)** | 70 / 15 |
+| Pen | 365 bytes | 1,000 bytes |
+| --- | ---: | ---: |
+| 16 mm | 899 / 1,024 (87.8%) | **963 / 1,024 (94.0%)** |
+| 17.6 mm | 923 / 1,024 (90.1%) | **489 / 512 (95.5%)** |
 
-The 365-byte column is `365b.py` for both pens. The adjusted `365b-thick.py` above is the stronger baseline for the thicker pen, and it hasn't been run on these drops.
-
-Both policies got the same drops, 60 seconds each, and the new one was fixed beforehand. Both diameters were used while choosing it, so only the drops are new. [Every drop](1000b.csv) is recorded.
+At 16 mm, both policies got the same drops. At 17.6 mm, the baseline is the adjusted program's result above, on different drops. The new policy was fixed before its drops were run, but both diameters were used while choosing it. [1000b.csv](1000b.csv) lists every drop, with `365b.py` on the same seeds.
 
 The numbers were tuned in simulation with help from a small learned predictor of dropped pens. The predictor is not part of the policy. As in the baseline, about 12.5% of the joint targets lie beyond the joint limits.
 
