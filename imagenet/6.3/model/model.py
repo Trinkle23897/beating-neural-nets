@@ -241,12 +241,5 @@ def load(directory,device='cuda:0'):
     device=t.device(device)
     if device.type=='cuda':
         t.backends.cuda.matmul.allow_fp16_reduced_precision_reduction=False
-    # XLA tensors have no storage. Prepare the sparse geometry and count bytes on CPU.
-    location='cpu' if device.type=='xla' else device
-    state=t.load(os.path.join(directory,'data.pt'),map_location=location,weights_only=True)
-    model=Recognizer(state)
-    if device.type=='xla':
-        from torch_xla.core.xla_model import send_cpu_data_to_device
-        model.d,model.par,model.axes=send_cpu_data_to_device((model.d,model.par,model.axes),device)
-        model.device=device
-    return model
+    state=t.load(os.path.join(directory,'data.pt'),map_location=device,weights_only=True)
+    return Recognizer(state)

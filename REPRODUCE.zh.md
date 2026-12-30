@@ -176,9 +176,9 @@ python3 imagenet/prepare.py 6.3 train run63/data --development
 
 安装 PyTorch、NumPy 和 Pillow。AlexNet 和 ResNet-18 另需匹配的 TorchVision。准备一张照片，或把官方验证集的 50,000 张 JPEG 放在 `val/` 下，保留文件名和原始字节。
 
-6.3、AlexNet 和 ResNet-18 默认使用 `--device auto`，按 **CUDA GPU → Apple GPU（MPS）→ TPU → CPU** 的顺序选择可用设备，并把所选设备打印到标准错误流。也可用 `--device cuda`、`mps`、`tpu` 或 `cpu` 指定设备。指定的设备不可用时会报错退出。图片仍在 CPU 上解码。
+6.3、AlexNet 和 ResNet-18 默认使用 `--device auto`，按 **CUDA GPU → Apple GPU（MPS）→ CPU** 的顺序选择可用设备，并把所选设备打印到标准错误流。也可用 `--device cuda`、`mps` 或 `cpu` 指定设备。指定的设备不可用时会报错退出。图片仍在 CPU 上解码。
 
-TPU 支持为实验性质，需要安装匹配的 [PyTorch/XLA](https://docs.pytorch.org/xla/master/learn/api-guide.html) 并使用 TPU 运行时。运行在 CPU 上的 XLA 不算 TPU。6.2 的计算内核仍需 CUDA 和 Triton。重新拟合的命令和原始 prompt 保持不变。
+6.2 的计算内核仍需 CUDA 和 Triton。重新拟合的命令和原始 prompt 保持不变。
 
 ~~~sh
 git lfs pull -I imagenet/6.3/model/data.pt

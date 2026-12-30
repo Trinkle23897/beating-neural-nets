@@ -176,9 +176,9 @@ Both full fits used all 1,281,167 training images and seed 0. During development
 
 Use PyTorch, NumPy and Pillow. Add matching TorchVision for AlexNet and ResNet-18. Supply one photo or put the 50,000 original validation JPEGs under `val/`, preserving filenames and bytes.
 
-For 6.3, AlexNet and ResNet-18, `--device auto` (the default) tries **CUDA GPU → Apple GPU (MPS) → TPU → CPU** in that order. The script prints the selected device to stderr. Use `--device cuda`, `mps`, `tpu` or `cpu` to require a specific device. An unavailable explicit choice stops the run. Decoding still happens on CPU.
+For 6.3, AlexNet and ResNet-18, `--device auto` (the default) tries **CUDA GPU → Apple GPU (MPS) → CPU** in that order. The script prints the selected device to stderr. Use `--device cuda`, `mps` or `cpu` to require a specific device. An unavailable explicit choice stops the run. Decoding still happens on CPU.
 
-TPU support is experimental and requires a matching [PyTorch/XLA](https://docs.pytorch.org/xla/master/learn/api-guide.html) installation with a TPU runtime. XLA on CPU does not count as a TPU. The 6.2 kernels still require CUDA and Triton. Refit commands and the original prompts are unchanged.
+The 6.2 kernels still require CUDA and Triton. Refit commands and the original prompts are unchanged.
 
 ~~~sh
 git lfs pull -I imagenet/6.3/model/data.pt

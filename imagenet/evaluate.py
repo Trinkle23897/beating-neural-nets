@@ -20,21 +20,6 @@ def select_device(torch, model, requested):
         raise ValueError("ImageNet 6.2 requires CUDA and Triton. Try 6.3 on other devices.")
     if requested in ("auto", "mps") and torch.backends.mps.is_available():
         return torch.device("mps")
-    if requested in ("auto", "tpu"):
-        try:
-            import torch_xla
-            from torch_xla import runtime
-
-            # XLA can also run on a CPU. Only select a TPU here.
-            if runtime.device_type() == "TPU" and torch_xla.device_count():
-                return torch_xla.device()
-        except (ImportError, OSError, RuntimeError) as exc:
-            if requested == "tpu":
-                raise ValueError(
-                    f"TPU requires a working PyTorch/XLA installation ({exc})."
-                ) from exc
-            if not isinstance(exc, ModuleNotFoundError) or exc.name != "torch_xla":
-                print(f"TPU unavailable ({exc}). Falling back to CPU.", file=sys.stderr)
     if requested in ("auto", "cpu"):
         return torch.device("cpu")
     raise ValueError(f"Requested device {requested} is unavailable. Try --device auto.")
@@ -45,10 +30,6 @@ def synchronize(torch, device):
         torch.cuda.synchronize()
     elif device.type == "mps":
         torch.mps.synchronize()
-    elif device.type == "xla":
-        import torch_xla
-
-        torch_xla.sync(wait=True)
 
 
 def load(args, torch, Image, device):
@@ -102,9 +83,9 @@ def main():
     p.add_argument("--save", type=Path, help="Write new per-image results to this CSV")
     p.add_argument(
         "--device",
-        choices=("auto", "cuda", "mps", "tpu", "cpu"),
+        choices=("auto", "cuda", "mps", "cpu"),
         default="auto",
-        help="Auto tries CUDA, Apple MPS, TPU (PyTorch/XLA), then CPU. 6.2 requires CUDA.",
+        help="Auto tries CUDA, Apple MPS, then CPU. 6.2 requires CUDA.",
     )
     args = p.parse_args()
     if not args.images.exists() or (args.weights and args.model not in ("6.2", "6.3")):
@@ -118,8 +99,7 @@ def main():
     torch.set_grad_enabled(False)
     try:
         device = select_device(torch, args.model, args.device)
-        name = "tpu" if device.type == "xla" else device.type
-        print(f"Inference device: {name}", file=sys.stderr)
+        print(f"Inference device: {device.type}", file=sys.stderr)
         predict = load(args, torch, Image, device)
     except (ValueError, FileNotFoundError) as exc:
         p.error(str(exc))
