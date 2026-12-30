@@ -30,6 +30,26 @@ python unitree/eval.py --thick
 python unitree/eval.py --thick unitree/365b-thick.py
 ~~~
 
+## Reach for the pen in 1,000 bytes
+
+Most misses come from where the pen lands. With only the landing point moved to the center, the 365-byte policy kept 392 of 400 pens up for two seconds, against 343 as released. It sees the landing point in its one look but doesn't use it.
+
+[1000b.py](1000b.py) does. While the pen falls, it leans the fingers toward the landing point and adjusts the start of the loop, both as one smooth function of landing point and heading. The lean ends as the pen arrives. After that it runs an eight-pose loop like the baseline's, with new angles for the thumb only.
+
+| Pen | Drops | 365 bytes | 1,000 bytes | Saved / lost |
+| --- | ---: | ---: | ---: | ---: |
+| 16 mm | 1,024 | 899 (87.8%) | **963 (94.0%)** | 99 / 35 |
+| 17.6 mm | 512 | 434 (84.8%) | **489 (95.5%)** | 70 / 15 |
+
+Both policies got the same drops, 60 seconds each, and the new one was fixed beforehand. Both diameters were used while choosing it, so only the drops are new. [Every drop](1000b.csv) is recorded.
+
+The numbers were tuned in simulation with help from a small learned predictor of dropped pens. The predictor is not part of the policy. As in the baseline, about 12.5% of the joint targets lie beyond the joint limits.
+
+~~~sh
+python unitree/eval.py unitree/1000b.py --seed 88000000
+python unitree/eval.py --thick unitree/1000b.py --seed 88100000
+~~~
+
 ## Try your own policy
 
 Edit `unitree/mine.py` after copying. Use separate seeds while iterating, then compare the two policies on the same 128 drops.
