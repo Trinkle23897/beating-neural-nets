@@ -140,8 +140,14 @@ def marks(c,p):
     contrast=(m-m.mean(1,True))/50.
     return t.cat([m/50.,dif,contrast,(p*4).expand(len(c),-1,-1)],2)
 
+def product(op,a,b):
+    # Only CUDA supports out_dtype for half inputs. Keep the same rounded operands.
+    if a.is_cuda:
+        return op(a,b,out_dtype=t.float32)
+    return op(a.float(),b.float())
+
 def residuals(z,post,d):
-    a=t.bmm(post.transpose(1,2),t.cat([z,z.square()],2).half(),out_dtype=t.float32)
+    a=product(t.bmm,post.transpose(1,2),t.cat([z,z.square()],2).half())
     mass=post.sum(1,dtype=t.float32).unsqueeze(-1)
     m,v=a.chunk(2,2)
     u=d['mu'];inv=d['inv'];prior=d['prior']
@@ -208,7 +214,7 @@ def rank(score,par,cfg):
     return z-par['freq']+cfg['strength']*score_ratio(z,par,cfg['upper'])
 def classify(q,par,cfg):
     w=expand(par)
-    raw=t.mm(q,w.T,out_dtype=t.float32)*par['gain']
+    raw=product(t.mm,q,w.T)*par['gain']
     return rank(raw,par,cfg)
 class Recognizer:
     def __init__(self,state):
@@ -231,7 +237,16 @@ class Recognizer:
         return score.topk(5).indices[0].tolist()
 
 @t.inference_mode()
-def load(directory):
-    t.backends.cuda.matmul.allow_fp16_reduced_precision_reduction=False
-    state=t.load(os.path.join(directory,'data.pt'),map_location='cuda:0',weights_only=True)
-    return Recognizer(state)
+def load(directory,device='cuda:0'):
+    device=t.device(device)
+    if device.type=='cuda':
+        t.backends.cuda.matmul.allow_fp16_reduced_precision_reduction=False
+    # XLA tensors have no storage. Prepare the sparse geometry and count bytes on CPU.
+    location='cpu' if device.type=='xla' else device
+    state=t.load(os.path.join(directory,'data.pt'),map_location=location,weights_only=True)
+    model=Recognizer(state)
+    if device.type=='xla':
+        from torch_xla.core.xla_model import send_cpu_data_to_device
+        model.d,model.par,model.axes=send_cpu_data_to_device((model.d,model.par,model.axes),device)
+        model.device=device
+    return model

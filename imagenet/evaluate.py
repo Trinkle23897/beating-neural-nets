@@ -4,6 +4,7 @@ import argparse
 import csv
 import gzip
 import hashlib
+import importlib.util
 import sys
 import time
 from pathlib import Path
@@ -12,30 +13,79 @@ from statistics import quantiles
 ROOT = Path(__file__).resolve().parent
 
 
-def load(args, torch, np, Image):
-    if args.model in ("6.2", "6.3"):
-        folder = args.weights or (ROOT / args.model / "model")
-        sys.path.insert(0, str(folder.resolve()))
-        import model
+def select_device(torch, model, requested):
+    if requested in ("auto", "cuda") and torch.cuda.is_available():
+        return torch.device("cuda")
+    if model == "6.2":
+        raise ValueError("ImageNet 6.2 requires CUDA and Triton. Try 6.3 on other devices.")
+    if requested in ("auto", "mps") and torch.backends.mps.is_available():
+        return torch.device("mps")
+    if requested in ("auto", "tpu"):
+        try:
+            import torch_xla
+            from torch_xla import runtime
 
-        return model.load(str(folder.resolve()))
+            # XLA can also run on a CPU. Only select a TPU here.
+            if runtime.device_type() == "TPU" and torch_xla.device_count():
+                return torch_xla.device()
+        except (ImportError, OSError, RuntimeError) as exc:
+            if requested == "tpu":
+                raise ValueError(
+                    f"TPU requires a working PyTorch/XLA installation ({exc})."
+                ) from exc
+            if not isinstance(exc, ModuleNotFoundError) or exc.name != "torch_xla":
+                print(f"TPU unavailable ({exc}). Falling back to CPU.", file=sys.stderr)
+    if requested in ("auto", "cpu"):
+        return torch.device("cpu")
+    raise ValueError(f"Requested device {requested} is unavailable. Try --device auto.")
+
+
+def synchronize(torch, device):
+    if device.type == "cuda":
+        torch.cuda.synchronize()
+    elif device.type == "mps":
+        torch.mps.synchronize()
+    elif device.type == "xla":
+        import torch_xla
+
+        torch_xla.sync(wait=True)
+
+
+def load(args, torch, Image, device):
+    if args.model in ("6.2", "6.3"):
+        release = ROOT / args.model
+        folder = (args.weights or release / "model").resolve()
+        source = folder / "model.py"
+        if args.model == "6.3" and not args.weights:
+            with (folder / "data.pt").open("rb") as f:
+                if f.read(40).startswith(b"version https://git-lfs.github.com/"):
+                    raise ValueError("Run git lfs pull -I imagenet/6.3/model/data.pt first.")
+        if args.weights and device.type != "cuda":
+            # refit.sh copies the frozen CUDA-only choice/model.py into submission/.
+            code = source.read_bytes()
+            source = release / "model/model.py"
+            frozen = release / "training/choice/model.py"
+            if code not in (source.read_bytes(), frozen.read_bytes()):
+                raise ValueError("Use --device cuda for a custom 6.3 submission.")
+        spec = importlib.util.spec_from_file_location("model", source)
+        model = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(model)
+        if args.model == "6.3" and device.type != "cuda":
+            return model.load(str(folder), device=device)
+        return model.load(str(folder))
     from torchvision import models
 
     weights, build = {
         "alexnet": (models.AlexNet_Weights.IMAGENET1K_V1, models.alexnet),
         "resnet18": (models.ResNet18_Weights.IMAGENET1K_V1, models.resnet18),
     }[args.model]
-    net = build(weights=weights).eval().cuda().to(memory_format=torch.channels_last)
+    layout = torch.channels_last if device.type in ("cuda", "mps") else torch.contiguous_format
+    net = build(weights=weights).eval().to(device=device, memory_format=layout)
     transform = weights.transforms()
 
     def classify(rgb):
-        x = transform(Image.fromarray(rgb)).unsqueeze(0).cuda()
-        return (
-            net(x.contiguous(memory_format=torch.channels_last))[0]
-            .topk(5)
-            .indices.cpu()
-            .tolist()
-        )
+        x = transform(Image.fromarray(rgb)).unsqueeze(0).to(device)
+        return net(x.contiguous(memory_format=layout))[0].topk(5).indices.cpu().tolist()
 
     return classify
 
@@ -50,6 +100,12 @@ def main():
         "--weights", type=Path, help="Optional refitted HL submission directory"
     )
     p.add_argument("--save", type=Path, help="Write new per-image results to this CSV")
+    p.add_argument(
+        "--device",
+        choices=("auto", "cuda", "mps", "tpu", "cpu"),
+        default="auto",
+        help="Auto tries CUDA, Apple MPS, TPU (PyTorch/XLA), then CPU. 6.2 requires CUDA.",
+    )
     args = p.parse_args()
     if not args.images.exists() or (args.weights and args.model not in ("6.2", "6.3")):
         p.error("Supply an existing image or directory. --weights applies to HL only.")
@@ -57,14 +113,16 @@ def main():
     import torch
     from PIL import Image, ImageFile
 
-    if not torch.cuda.is_available():
-        p.error(
-            "CUDA is required for inference. Use verify.py to recount predictions on CPU."
-        )
     ImageFile.LOAD_TRUNCATED_IMAGES = True
     torch.set_num_threads(1)
     torch.set_grad_enabled(False)
-    predict = load(args, torch, np, Image)
+    try:
+        device = select_device(torch, args.model, args.device)
+        name = "tpu" if device.type == "xla" else device.type
+        print(f"Inference device: {name}", file=sys.stderr)
+        predict = load(args, torch, Image, device)
+    except (ValueError, FileNotFoundError) as exc:
+        p.error(str(exc))
     meta = ROOT / (args.model if args.model in ("6.2", "6.3") else "6.3") / "evaluation"
     with (meta / "classes.csv").open() as f:
         wnids = {int(r["class_id"]): r["wnid"] for r in csv.DictReader(f)}
@@ -95,10 +153,10 @@ def main():
         if hashlib.sha256(path.read_bytes()).hexdigest() != row["sha256"]:
             raise ValueError(f"Unexpected JPEG bytes for {path.name}")
         rgb = decode(path)
-        torch.cuda.synchronize()
+        synchronize(torch, device)
         start = time.perf_counter_ns()
         ids = np.asarray(list(predict(rgb)))
-        torch.cuda.synchronize()
+        synchronize(torch, device)
         ns = time.perf_counter_ns() - start
         assert (
             ids.shape == (5,)
