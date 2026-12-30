@@ -43,12 +43,12 @@ Most misses come from where the pen lands. With only the landing point moved to 
 
 At 16 mm, both policies got the same drops. At 17.6 mm, the baseline is the adjusted program's result above, on different drops. The new policy was fixed before its drops were run. Its numbers were tuned only on the 16 mm pen, and the 17.6 mm pen was also used to choose between candidates.
 
-The same program also ran unchanged on two diameters unseen during tuning and candidate selection, with the same 512 drops for both policies at each diameter. These two tests ran in a WebAssembly build of MuJoCo 3.15.0.
+The same program also ran unchanged on two diameters unseen during tuning and candidate selection, with the same 512 drops for `365b.py` and `1000b.py` at each diameter. These two tests ran in a WebAssembly build of MuJoCo 3.15.0.
 
-| Pen | `365b.py` | `1000b.py` |
+| Pen | 365 bytes | 1,000 bytes |
 | --- | ---: | ---: |
-| 14.4 mm | 377 (73.6%) | 372 (72.7%) |
-| 19.2 mm | 290 (56.6%) | **427 (83.4%)** |
+| 14.4 mm | 377 / 512 (73.6%) | 372 / 512 (72.7%) |
+| 19.2 mm | 290 / 512 (56.6%) | **427 / 512 (83.4%)** |
 
 It holds up much better on the thicker pen and performs about the same on the thinner one. [1000b.csv](1000b.csv) lists every drop at all four diameters, with `365b.py` on the same seeds.
 
