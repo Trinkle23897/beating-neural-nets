@@ -16,8 +16,8 @@ ROOT = Path(__file__).resolve().parent
 def select_device(torch, model, requested):
     if requested in ("auto", "cuda") and torch.cuda.is_available():
         return torch.device("cuda")
-    if model == "6.2":
-        raise ValueError("ImageNet 6.2 requires CUDA and Triton. Try 6.3 on other devices.")
+    if model != "6.3":
+        raise ValueError(f"{model} requires CUDA. Use 6.3 for CPU or Apple MPS.")
     if requested in ("auto", "mps") and torch.backends.mps.is_available():
         return torch.device("mps")
     if requested in ("auto", "cpu"):
@@ -60,13 +60,17 @@ def load(args, torch, Image, device):
         "alexnet": (models.AlexNet_Weights.IMAGENET1K_V1, models.alexnet),
         "resnet18": (models.ResNet18_Weights.IMAGENET1K_V1, models.resnet18),
     }[args.model]
-    layout = torch.channels_last if device.type in ("cuda", "mps") else torch.contiguous_format
-    net = build(weights=weights).eval().to(device=device, memory_format=layout)
+    net = build(weights=weights).eval().cuda().to(memory_format=torch.channels_last)
     transform = weights.transforms()
 
     def classify(rgb):
-        x = transform(Image.fromarray(rgb)).unsqueeze(0).to(device)
-        return net(x.contiguous(memory_format=layout))[0].topk(5).indices.cpu().tolist()
+        x = transform(Image.fromarray(rgb)).unsqueeze(0).cuda()
+        return (
+            net(x.contiguous(memory_format=torch.channels_last))[0]
+            .topk(5)
+            .indices.cpu()
+            .tolist()
+        )
 
     return classify
 
@@ -85,7 +89,7 @@ def main():
         "--device",
         choices=("auto", "cuda", "mps", "cpu"),
         default="auto",
-        help="Auto tries CUDA, Apple MPS, then CPU. 6.2 requires CUDA.",
+        help="For 6.3, auto tries CUDA, Apple MPS, then CPU. Other models require CUDA.",
     )
     args = p.parse_args()
     if not args.images.exists() or (args.weights and args.model not in ("6.2", "6.3")):

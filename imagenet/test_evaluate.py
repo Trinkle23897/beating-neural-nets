@@ -4,7 +4,6 @@ import csv
 import subprocess
 import sys
 import unittest
-from argparse import Namespace
 from unittest.mock import patch
 
 import torch
@@ -40,13 +39,18 @@ class Devices(unittest.TestCase):
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, name):
                 self.select(name)
 
-    def test_62_still_requires_cuda(self):
-        with self.assertRaisesRegex(ValueError, "CUDA and Triton"):
-            self.select(model="6.2")
-        self.cuda.return_value = True
-        self.assertEqual(self.select(model="6.2"), "cuda")
-        with self.assertRaisesRegex(ValueError, "CUDA and Triton"):
-            self.select("cpu", "6.2")
+    def test_other_models_still_require_cuda(self):
+        self.mps.return_value = True
+        for model in ("6.2", "alexnet", "resnet18"):
+            with self.subTest(model=model):
+                self.cuda.return_value = False
+                with self.assertRaisesRegex(ValueError, "requires CUDA"):
+                    self.select(model=model)
+                self.cuda.return_value = True
+                self.assertEqual(self.select(model=model), "cuda")
+                for name in ("cpu", "mps"):
+                    with self.assertRaisesRegex(ValueError, "requires CUDA"):
+                        self.select(name, model)
 
     def test_timing_waits_for_the_selected_device(self):
         with patch.object(torch.cuda, "synchronize") as cuda, patch.object(
@@ -64,24 +68,6 @@ class Devices(unittest.TestCase):
 
 
 class Inference(unittest.TestCase):
-    @torch.inference_mode()
-    def test_torchvision_cpu(self):
-        import numpy as np
-        from PIL import Image
-        from torchvision import models
-
-        # Exercise both transforms and networks without downloading V1 weights.
-        rgb = np.zeros((224, 224, 3), dtype=np.uint8)
-        for name in ("alexnet", "resnet18"):
-            net = getattr(models, name)(weights=None)
-            with self.subTest(name=name), patch.object(models, name, return_value=net):
-                args = Namespace(model=name, weights=None)
-                predict = evaluate.load(args, torch, Image, torch.device("cpu"))
-                ids = predict(rgb)
-                self.assertEqual(len(ids), 5)
-                self.assertEqual(len(set(ids)), 5)
-                self.assertTrue(all(0 <= i < 1000 for i in ids))
-
     def test_cpu_photo(self):
         root = evaluate.ROOT
         with (root / "6.3/model/data.pt").open("rb") as f:
