@@ -41,7 +41,16 @@ Most misses come from where the pen lands. With only the landing point moved to 
 | 16 mm | 899 / 1,024 (87.8%) | **963 / 1,024 (94.0%)** |
 | 17.6 mm | 923 / 1,024 (90.1%) | **489 / 512 (95.5%)** |
 
-At 16 mm, both policies got the same drops. At 17.6 mm, the baseline is the adjusted program's result above, on different drops. The new policy was fixed before its drops were run, but both diameters were used while choosing it. [1000b.csv](1000b.csv) lists every drop, with `365b.py` on the same seeds.
+At 16 mm, both policies got the same drops. At 17.6 mm, the baseline is the adjusted program's result above, on different drops. The new policy was fixed before its drops were run. Its numbers were tuned only on the 16 mm pen, and the 17.6 mm pen was also used to choose between candidates.
+
+The same program also ran unchanged on two diameters unseen during tuning and candidate selection, with the same 512 drops for both policies at each diameter. These two tests ran in a WebAssembly build of MuJoCo 3.15.0.
+
+| Pen | `365b.py` | `1000b.py` |
+| --- | ---: | ---: |
+| 14.4 mm | 377 (73.6%) | 372 (72.7%) |
+| 19.2 mm | 290 (56.6%) | **427 (83.4%)** |
+
+It holds up much better on the thicker pen and performs about the same on the thinner one. [1000b.csv](1000b.csv) lists every drop at all four diameters, with `365b.py` on the same seeds.
 
 The numbers were tuned in simulation with help from a small learned predictor of dropped pens. The predictor is not part of the policy. As in the baseline, about 12.5% of the joint targets lie beyond the joint limits.
 
