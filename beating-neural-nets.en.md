@@ -243,6 +243,8 @@ ImageNet suggests that as the agents writing the code get smarter, we can start 
 
 Go was more interesting. When I spent 6.3 Astra’s tokens on picking moves, it won 18.75% of its games against Pachi. When I spent them on improving a Go policy, I ended up with a program that won 75% of its games against Pachi and didn’t need a single token to play.
 
+In that sense, when today’s LLMs write code, they’re compiling intelligence.
+
 So how far can Heuristic Learning go?
 
 ### Heuristic AGI

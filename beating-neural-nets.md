@@ -243,6 +243,8 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 围棋实验更有意思。同样是烧 6.3 Astra 的 token，让它自己去下棋，对 Pachi 的胜率只有 18.75%。让它去迭代一个下棋的 policy，迭代完了连 token 都不用烧了，胜率反而有 75%。
 
+从这个角度来看，当前 LLM 生成 code 的过程，其实就是在编译智能。
+
 那么 Heuristic Learning 的上限究竟在哪里？
 
 ### Heuristic AGI
