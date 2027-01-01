@@ -30,6 +30,35 @@ python unitree/eval.py --thick
 python unitree/eval.py --thick unitree/365b-thick.py
 ~~~
 
+## Reach for the pen in 1,000 bytes
+
+Most misses come from where the pen lands. With only the landing point moved to the center, the 365-byte policy kept 392 of 400 pens up for two seconds, against 343 as released. It sees the landing point in its one look but doesn't use it.
+
+[1000b.py](1000b.py) does. While the pen falls, it leans the fingers toward the landing point and adjusts the start of the loop, both as one smooth function of landing point and heading. The lean ends as the pen arrives. After that it runs an eight-pose loop like the baseline's, with new angles for the thumb only.
+
+| Pen | 365 bytes | 1,000 bytes |
+| --- | ---: | ---: |
+| 16 mm | 899 / 1,024 (87.8%) | **963 / 1,024 (94.0%)** |
+| 17.6 mm | 923 / 1,024 (90.1%) | **489 / 512 (95.5%)** |
+
+At 16 mm, both policies got the same drops. At 17.6 mm, the baseline is the adjusted program's result above, on different drops. The new policy was fixed before its drops were run. Its numbers were tuned only on the 16 mm pen, and the 17.6 mm pen was also used to choose between candidates.
+
+The same program also ran unchanged on two diameters unseen during tuning and candidate selection, with the same 512 drops for `365b.py` and `1000b.py` at each diameter. These two tests ran in a WebAssembly build of MuJoCo 3.15.0.
+
+| Pen | 365 bytes | 1,000 bytes |
+| --- | ---: | ---: |
+| 14.4 mm | 377 / 512 (73.6%) | 372 / 512 (72.7%) |
+| 19.2 mm | 290 / 512 (56.6%) | **427 / 512 (83.4%)** |
+
+It holds up much better on the thicker pen and performs about the same on the thinner one. [1000b.csv](1000b.csv) lists every drop at all four diameters, with `365b.py` on the same seeds.
+
+The numbers were tuned in simulation with help from a small learned predictor of dropped pens. The predictor is not part of the policy. As in the baseline, about 12.5% of the joint targets lie beyond the joint limits.
+
+~~~sh
+python unitree/eval.py unitree/1000b.py --seed 88000000
+python unitree/eval.py --thick unitree/1000b.py --seed 88100000
+~~~
+
 ## Try your own policy
 
 Edit `unitree/mine.py` after copying. Use separate seeds while iterating, then compare the two policies on the same 128 drops.
