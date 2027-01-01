@@ -206,7 +206,7 @@ for c in range(1000):
 
 Heuristic 棋手只用自弈棋谱训练，全程不用 NN 和梯度下降，只改代码，每一轮自行决定如何晋级。每轮结束，我让 Heuristic 棋手和外部固定对手 Pachi 500 / GNU Go 10 / KataGo S65M 各下 32 盘。6.3 能拿到的外部反馈只有对这三个对手的胜率，这 96 盘棋的棋谱它一盘都看不到，它拿着这三个数回去看自弈棋谱、改代码。
 
-我给 6.2 Astra 也发了同一份 prompt，两边各跑 300 轮，蓝线和橙线分别是 6.3 和 6.2 写的棋手，紫红色虚线是 6.3 Astra 裸下。
+我给 6.2 Astra 也发了同一份 prompt，两边各跑 300 轮，蓝线和橙线分别是 [6.3](https://github.com/Trinkle23897/beating-neural-nets/tree/main/go/6.3#readme) 和 [6.2](https://github.com/Trinkle23897/beating-neural-nets/tree/main/go/6.2#readme) 写的棋手，紫红色虚线是 6.3 Astra 裸下。
 
 ![Win rate against Pachi 500 over 300 iterations of 19×19 self-play. 6.3 Astra playing directly won 6/32 games (18.75%).](figures/go19-pachi.png)
 

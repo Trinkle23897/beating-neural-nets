@@ -9,6 +9,7 @@ from pathlib import Path
 from statistics import mean, quantiles
 
 from go.elo import ENGINES, LEELA, PLAYERS, report
+from go.rounds import read_artifact
 
 ROOT = Path(__file__).resolve().parent
 
@@ -225,18 +226,26 @@ def go():
                     f"{results['win']}/512",
                     f"{results['win'] / 512:.1%}",
                 )
-        for sub, filename, column, i in [
-            ("start", "solution.h", "source_sha256", 0),
-            ("selected", "solution.h", "source_sha256", selected),
-            ("selected", "policy.bin", "weights_sha256", selected),
-        ]:
-            file = d / sub / filename
-            content = file.read_bytes()
-            expected = lineage[i][column]
-            if content.startswith(b"version https://git-lfs.github.com/spec/v1"):
-                assert f"oid sha256:{expected}" in content.decode().splitlines()
-            else:
-                assert hashlib.sha256(content).hexdigest() == expected
+        assert lineage[0]["source"] == "start/solution.h"
+        assert lineage[selected]["source"] == "selected/solution.h"
+        assert lineage[selected]["weights"] == "selected/policy.bin"
+        first, files, skipped = {}, {}, 0
+        for i, r in enumerate(lineage):
+            pair = r["source_sha256"], r["weights_sha256"]
+            assert int(r["first_seen"]) == first.setdefault(pair, i)
+            assert r["source"] and bool(r["weights"]) == bool(r["weights_sha256"])
+            for key in ("source", "weights"):
+                name, digest = r[key], r[key + "_sha256"]
+                if not name:
+                    continue
+                if name not in files:
+                    data = read_artifact(d / name, digest, allow_pointer=True)
+                    skipped += data is None
+                    files[name] = digest
+                assert files[name] == digest
+        print(
+            f"Go {version}: {len(lineage)} rounds, {len(first)} players, {skipped} LFS files skipped"
+        )
 
 
 def go_elo():

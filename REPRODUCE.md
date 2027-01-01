@@ -237,6 +237,8 @@ bash four-cv-tasks/train.sh nyu
 
 ## 19×19 Go
 
+Browse rounds 0–300 for [6.2 Astra](https://github.com/Trinkle23897/beating-neural-nets/tree/main/go/6.2#readme) and [6.3 Astra](https://github.com/Trinkle23897/beating-neural-nets/tree/main/go/6.3#readme). Each row links to the C++ source and any weights used in that round. The number on each link gives the first round that used that file. `lineage.csv` records the paths and SHA-256 hashes of the uncompressed files.
+
 <details markdown="1">
 <summary>How do I run 300 rounds and return just three win rates?</summary>
 
@@ -262,7 +264,15 @@ printf 'genmove B\nstats\nquit\n' | go/6.3/selected/player --policy go/6.3/selec
 go/6.3/selected/player --policy go/6.3/selected/policy.bin --selfplay 1 --seed 17 --visits 64 > game.txt
 ~~~
 
-`start/` is the initial player and `selected/` is the chosen player. The 6.2 selection is iteration 127. The 6.3 selection is the version at iteration 300, first seen at 227. The held-out row labeled 300 marks the end of selection. Each `lineage.csv` identifies code and weights by SHA-256. The source revisions are in `revisions.tar.xz`. Ready-to-play configurations cover the initial and selected players.
+`start/` holds round 0. The separate 512-game tests used the players in `selected/`. For 6.2 that was round 127, even though the held-out result is plotted at 300. For 6.3 it was round 300, a repeat of round 227.
+
+Try the first round in which 6.3 used saved weights. Compare rounds 8 and 9, then load round 9 and ask it for a move. The diff needs no weights. If you skipped the LFS download, the second command fetches just this one file.
+
+~~~sh
+python3 go/rounds.py 6.3 9 --diff
+git lfs pull --include="go/6.3/rounds/009.bin.xz"
+printf 'genmove B\nstats\nquit\n' | python3 go/rounds.py 6.3 9 --visits 3072
+~~~
 
 ### Play against the external engines
 

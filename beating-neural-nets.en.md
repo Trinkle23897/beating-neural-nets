@@ -206,7 +206,7 @@ The heuristic player 6.3 wrote scores moves with tables of local patterns and de
 
 The heuristic player trains only on its own games, without a neural net or gradient descent. At the end of each round it plays 32 games apiece against Pachi 500, GNU Go 10 and KataGo S65M. All 6.3 gets back is one win rate per opponent. It never sees the moves from any of those 96 games. With those three numbers and the self-play records, 6.3 edits the code and decides which version to keep.
 
-I gave 6.2 Astra the same prompt. Both ran for 300 iterations. Blue and orange show the win rates of the programs written by 6.3 and 6.2. The dashed purple line shows 6.3 playing directly.
+I gave 6.2 Astra the same prompt. Both ran for 300 iterations. Blue and orange show the win rates of the programs written by [6.3](https://github.com/Trinkle23897/beating-neural-nets/tree/main/go/6.3#readme) and [6.2](https://github.com/Trinkle23897/beating-neural-nets/tree/main/go/6.2#readme). The dashed purple line shows 6.3 playing directly.
 
 ![Win rate against Pachi 500 over 300 iterations of 19×19 self-play. 6.3 Astra playing directly won 6/32 games (18.75%).](figures/go19-pachi.png)
 

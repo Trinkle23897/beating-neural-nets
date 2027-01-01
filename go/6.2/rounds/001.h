@@ -1,0 +1,702 @@
+#pragma once
+#include "api.h"
+#include <cmath>
+#include <cstring>
+#include <istream>
+#include <limits>
+#include <ostream>
+
+namespace learner {
+using namespace go19;
+
+struct Model {
+    void load(std::istream&) {}
+    void ablate(unsigned) {}
+    void fit(const std::vector<task::Game>&, uint64_t) {}
+    void save(std::ostream&) const {}
+};
+
+struct Random {
+    uint64_t state;
+    explicit Random(uint64_t seed) : state(mix(seed) | 1) {}
+    uint32_t draw() {
+        uint64_t x = state;
+        x ^= x >> 12;
+        x ^= x << 25;
+        x ^= x >> 27;
+        state = x;
+        return uint32_t((x * 2685821657736338717ULL) >> 32);
+    }
+    float unit() { return (draw() >> 8) * (1.0f / 16777216.0f); }
+    int index(int n) { return int((uint64_t(draw()) * uint32_t(n)) >> 32); }
+};
+
+struct Surroundings {
+    uint8_t distance[3][extent]{};
+    template<class B> explicit Surroundings(const B& b) {
+        for (int s = 1; s <= 2; ++s) {
+            auto& dist = distance[s];
+            std::fill_n(dist, extent, uint8_t(30));
+            int queue[361], start = 0, end = 0;
+            for (int i = 0; i < 361; ++i) {
+                int p = point(i);
+                if (b.color[p] == s) {
+                    queue[end++] = p;
+                    dist[p] = 0;
+                }
+            }
+            while (start < end) {
+                int p = queue[start++];
+                if (dist[p] >= 10) continue;
+                for (int d : dirs) {
+                    int q = p+d;
+                    if (b.color[q] == 3 || dist[q] <= dist[p]+1) continue;
+                    dist[q] = dist[p]+1;
+                    queue[end++] = q;
+                }
+            }
+        }
+    }
+};
+
+struct Shape {
+    int room = 0, friends = 0, enemies = 0, walls = 0;
+    int groups = 0, opposing = 0, mass = 1, capture = 0, save = 0;
+    int liberties = 0, attack = 0, pressure = 0, defend = 0;
+    int diagonal = 0, enemy_diagonal = 0, weak_links = 0;
+    bool eye = false;
+};
+
+template<class B> inline Shape inspect(const B& b, int p) {
+    Shape a;
+    int s = b.us(), seen[4], n = 0;
+    Bits air{};
+    for (int d : dirs) {
+        int q = p+d, c = b.color[q];
+        if (!c) {
+            air.put(q);
+            ++a.room;
+            continue;
+        }
+        if (c == 3) { ++a.walls; continue; }
+        if (c == s) ++a.friends;
+        else ++a.enemies;
+        int g = b.id[q];
+        if (std::find(seen, seen+n, g) != seen+n) continue;
+        seen[n++] = g;
+        int libs = b.num[g], cnt = b.size[g];
+        if (c == s) {
+            ++a.groups;
+            a.mass += cnt;
+            air |= b.air[g];
+            if (libs == 1) a.save += cnt;
+            if (libs == 2) a.defend += cnt;
+            if (libs <= 4) ++a.weak_links;
+        } else {
+            ++a.opposing;
+            if (libs == 1) a.capture += cnt;
+            if (libs == 2) a.attack += cnt;
+            if (libs == 3) a.pressure += cnt;
+        }
+    }
+    for (int j = 4; j < 8; ++j) {
+        int c = b.color[p+ring[j]];
+        a.diagonal += c == s;
+        a.enemy_diagonal += c == 3-s;
+    }
+    air.drop(p);
+    a.liberties = air.count();
+    if (a.capture) {
+        for (int d : dirs) {
+            int q = p+d;
+            if (b.color[q] == 3-s && b.num[b.id[q]] == 1) ++a.liberties;
+        }
+        if (a.groups && a.capture >= 2) a.liberties = std::max(2,a.liberties);
+    }
+    a.eye = !a.room && !a.enemies && a.enemy_diagonal < (a.walls ? 1 : 2);
+    return a;
+}
+
+inline float capped_log(int v) {
+    static const auto values = [] {
+        std::array<float, 65> t{};
+        for (int i = 0; i <= 64; ++i) t[i] = std::log1p(float(i));
+        return t;
+    }();
+    return values[std::min(v,64)];
+}
+
+template<class B> inline float move_value(const B& b, const Surroundings& env, int p, const Shape& a) {
+    int s = b.us(), own = env.distance[s][p], enemy = env.distance[3-s][p];
+    int loc = geo.loc[p], line = loc/10, other = loc%10;
+    float early = std::max(0.0f, 1.0f - b.occupied/110.0f);
+    float v = 0;
+    if (line == 0) v -= enemy <= 2 && own <= 2 ? 1.8f : 4.5f;
+    if (line == 1) v -= 1.35f + 0.9f*early;
+    if (line == 2 || line == 3) v += 0.5f + early;
+    if (line >= 5) v -= 1.2f*early;
+    int near = std::min(own,enemy);
+    if (line >= 2 && line <= 3 && other <= 4 && near >= 5)
+        v += early*(3.0f - 0.32f*std::abs(other-3) - 0.22f*std::abs(line-3));
+    if (near >= 3 && line >= 2 && line <= 4)
+        v += early*(near <= 6 ? 0.8f : 0.45f);
+    if (enemy <= 3 && own <= 4) v += 1.2f;
+    if (own == 2 && enemy <= 3) v += 0.55f;
+    if (own < enemy-2 && own <= 2) v -= 2.0f;
+    if (enemy < own-2 && enemy <= 2) v -= 1.25f;
+    if (a.room <= 1 && !a.enemies) v -= 1.5f;
+    if (a.groups == 1 && !a.save && !a.defend && a.friends >= 2) v -= 1.0f;
+    if (a.friends == 1 && !a.enemies && a.diagonal == 0 && own+2 < enemy) v -= 0.75f;
+    if (a.groups >= 2 && (a.enemies || a.enemy_diagonal))
+        v += 1.1f + 0.4f*a.weak_links;
+    if (a.opposing >= 2 && (a.friends || a.diagonal)) v += 1.35f;
+    if (a.diagonal && a.room >= 2 && enemy <= 3) v += 0.50f;
+    if (!a.groups && a.enemies >= 2 && a.room <= 2 && !a.capture) v -= 1.6f;
+    if (a.enemies && a.groups && a.room >= 2) v += 0.40f;
+    if (a.eye && !a.save) v -= 13.0f;
+    if (a.liberties <= 1 && !a.capture) v -= 6.5f + capped_log(a.mass);
+    else if (a.liberties == 2 && !a.capture && a.room <= 1) v -= 0.85f;
+    if (a.capture) v += 3.9f + 1.4f*capped_log(a.capture) + (a.save ? 1.2f : 0.0f);
+    if (a.save && a.liberties >= 2)
+        v += 2.6f + 1.55f*capped_log(a.save) + (a.liberties > 2 ? 1.2f : -0.7f);
+    if (a.attack && a.liberties > 1)
+        v += 1.35f + 0.73f*capped_log(a.attack) + 0.40f*(a.opposing > 1);
+    if (a.defend && a.liberties >= 3) v += 0.9f + 0.53f*capped_log(a.defend);
+    if (a.pressure && a.liberties >= 2) v += 0.32f + 0.28f*capped_log(a.pressure);
+    if (b.last && near <= 3) {
+        int r = geo.dist[b.last][p];
+        v += r <= 3 ? 0.65f : (r <= 6 ? 0.32f : 0.0f);
+    }
+    return v;
+}
+
+
+struct Pattern {
+    uint8_t empty = 0, ours = 0, theirs = 0, eye = 0, reply = 0, diagonals = 0;
+};
+struct Patterns {
+    Pattern table[2][65536]{};
+    Patterns() {
+        for (int s = 1; s <= 2; ++s) for (int code = 0; code < 65536; ++code) {
+            int v[8];
+            for (int k = 0; k < 8; ++k) v[k] = (code >> (2*k)) & 3;
+            auto& t = table[s-1][code];
+            int walls = 0, ed = 0, od = 0;
+            for (int k = 0; k < 4; ++k) {
+                t.empty += v[k] == 0;
+                t.ours += v[k] == s;
+                t.theirs += v[k] == 3-s;
+                walls += v[k] == 3;
+                ed += v[4+k] == 3-s;
+                od += v[4+k] == s;
+            }
+            t.diagonals = od;
+            t.eye = !t.empty && !t.theirs && ed < (walls ? 1 : 2);
+            int weight = 0;
+            for (int k = 0; k < 4; ++k) {
+                int a = v[k], b = v[(k+1)%4], c = v[k+4];
+                if (a == 3-s && b == 3-s && c != 3-s && (t.ours || od))
+                    weight += 28;
+                if (a == s && b == s && c == 3-s) weight += 32;
+                if (((a == 0 && b == 3-s) || (a == 3-s && b == 0)) && c == s)
+                    weight += 22;
+                if (((a == s && b == 3-s) || (a == 3-s && b == s)) && c != s)
+                    weight += 20;
+                if (((a == 0 && b == s) || (a == s && b == 0)) && c == 3-s)
+                    weight += 17;
+            }
+            if (t.ours && t.theirs && t.empty >= 1) weight += 14;
+            if (walls && t.ours && t.theirs) weight += 18;
+            if (t.theirs >= 2 && !t.ours && t.empty <= 1) weight /= 4;
+            if (!t.empty && !t.theirs) weight = 0;
+            t.reply = std::min(120,weight);
+        }
+    }
+};
+inline const Patterns patterns;
+
+struct SimBoard {
+    uint8_t color[extent];
+    uint16_t id[extent], next[extent], size[extent], num[extent];
+    Bits air[extent];
+    uint64_t keys[extent], hash;
+    uint16_t head[2048], pattern[extent]{}, empty[361], slot[extent];
+    Position position;
+    int ply, last, prev, passes, occupied;
+    explicit SimBoard(const Board& b)
+        : hash(b.hash), position(b.position), ply(b.ply), last(b.last),
+          prev(b.prev), passes(b.passes), occupied(b.occupied) {
+        std::memcpy(color,b.color,sizeof color);
+        std::memcpy(id,b.id,sizeof id);
+        std::memcpy(next,b.next,sizeof next);
+        std::memcpy(size,b.size,sizeof size);
+        std::memcpy(num,b.num,sizeof num);
+        std::memcpy(air,b.air,sizeof air);
+        std::memcpy(keys,b.keys,sizeof keys);
+        std::memcpy(head,b.head,sizeof head);
+        int n = 0;
+        for (int i = 0; i < 361; ++i) {
+            int p = point(i);
+            uint16_t code = 0;
+            for (int j = 0; j < 8; ++j) code |= uint16_t(color[p+ring[j]] << (2*j));
+            pattern[p] = code;
+            if (!color[p]) { slot[p] = n; empty[n++] = p; }
+        }
+    }
+    int us() const { return side(ply); }
+    const Pattern& shape(int p) const { return patterns.table[us()-1][pattern[p]]; }
+    void flip(int p, int c) {
+        for (int j = 0; j < 8; ++j) pattern[p-ring[j]] ^= uint16_t(c << (2*j));
+    }
+    int liberty(int g) const {
+        for (int i = 0; i < 8; ++i) if (air[g].w[i])
+            return 64*i + __builtin_ctzll(air[g].w[i]);
+        return 0;
+    }
+    bool permissible(int p, const History& h) const {
+        int s = us();
+        uint64_t v = hash ^ geo.zobrist[s][p];
+        int captured[4], n = 0;
+        bool alive = shape(p).empty > 0;
+        for (int d : dirs) {
+            int q = p+d, c = color[q], g = id[q];
+            if (c == s) alive |= num[g] > 1;
+            else if (c == 3-s && num[g] == 1) {
+                alive = true;
+                if (std::find(captured,captured+n,g) == captured+n) {
+                    v ^= keys[g];
+                    captured[n++] = g;
+                }
+            }
+        }
+        if (!alive) return false;
+        for (int j = head[v & 2047]; j; j = h[j].link) {
+            if (h[j].hash != v) continue;
+            Position after = position;
+            after[s-1].put(p);
+            for (int k = 0; k < n; ++k) {
+                int g = captured[k], q = g;
+                do { after[2-s].drop(q); q = next[q]; } while (q != g);
+            }
+            if (after == h[j].position) return false;
+        }
+        return true;
+    }
+    bool sensible(int p, const History& h) const {
+        if (color[p]) return false;
+        const Pattern& pat = shape(p);
+        if (pat.eye) return false;
+        if (pat.empty >= 2 && !pat.theirs) {
+            uint64_t v = hash ^ geo.zobrist[us()][p];
+            return !head[v & 2047] || permissible(p,h);
+        }
+        if (pat.empty < 2) {
+            int s = us();
+            bool healthy = false;
+            for (int d : dirs) {
+                int q = p+d, g = id[q];
+                if (color[q] == s) healthy |= num[g] > 2;
+                else if (color[q] == 3-s) healthy |= num[g] == 1;
+            }
+            if (!healthy) {
+                if (!pat.ours || (pat.ours == 1 && pat.empty == 0)) return false;
+                Bits other{};
+                for (int d : dirs) if (color[p+d] == s) other |= air[id[p+d]];
+                other.drop(p);
+                for (int d : dirs) if (!color[p+d]) other.put(p+d);
+                if (other.count() < 2) return false;
+            }
+        }
+        return permissible(p,h);
+    }
+    void add_air(int g, int p) {
+        if (!air[g].has(p)) { air[g].put(p); ++num[g]; }
+    }
+    void join(int root, int g) {
+        int q = g;
+        do { id[q] = root; q = next[q]; } while (q != g);
+        std::swap(next[root],next[g]);
+        air[root] |= air[g];
+        num[root] = air[root].count();
+        size[root] += size[g];
+        keys[root] ^= keys[g];
+    }
+    void play(int p, History& h) {
+        int s = us();
+        prev = last;
+        last = p;
+        ++ply;
+        if (!p) { ++passes; return; }
+        passes = 0;
+        int ne = 361-occupied;
+        int swap = empty[ne-1];
+        empty[slot[p]] = swap;
+        slot[swap] = slot[p];
+        ++occupied;
+        int roots[4], n = 0, dead[4], m = 0, root = p;
+        size[p] = 1;
+        for (int d : dirs) {
+            int q = p+d, g = id[q];
+            if (!g || !air[g].has(p)) continue;
+            air[g].drop(p);
+            --num[g];
+            if (color[q] == s) {
+                roots[n++] = g;
+                if (size[g] >= size[root]) root = g;
+            } else if (!num[g]) dead[m++] = g;
+        }
+        position[s-1].put(p);
+        uint64_t key = geo.zobrist[s][p];
+        hash ^= key;
+        color[p] = s;
+        id[p] = root;
+        flip(p,s);
+        if (root == p) {
+            next[p] = p;
+            air[p] = {};
+            num[p] = 0;
+            keys[p] = 0;
+        } else {
+            next[p] = next[root];
+            next[root] = p;
+            ++size[root];
+        }
+        keys[root] ^= key;
+        for (int k = 0; k < n; ++k) if (roots[k] != root) join(root,roots[k]);
+        for (int d : dirs) if (!color[p+d]) add_air(root,p+d);
+        for (int k = 0; k < m; ++k) {
+            int g = dead[k], q = g;
+            hash ^= keys[g];
+            do {
+                slot[q] = 361-occupied;
+                empty[361-occupied] = q;
+                --occupied;
+                color[q] = id[q] = 0;
+                flip(q,3-s);
+                position[2-s].drop(q);
+                for (int d : dirs)
+                    if (color[q+d] == s) add_air(id[q+d],q);
+                q = next[q];
+            } while (q != g);
+        }
+        auto& top = head[hash & 2047];
+        h[ply] = {position, hash, top};
+        top = ply;
+    }
+    int area() const {
+        int score = position[0].count()-position[1].count();
+        Bits seen{};
+        int queue[361];
+        for (int i = 0; i < 361-occupied; ++i) {
+            int p = empty[i];
+            if (seen.has(p)) continue;
+            int n = 1, owners = 0;
+            queue[0] = p;
+            seen.put(p);
+            for (int k = 0; k < n; ++k) for (int d : dirs) {
+                int q = queue[k]+d, c = color[q];
+                if (c == 3) continue;
+                if (c) owners |= c;
+                else if (!seen.has(q)) { seen.put(q); queue[n++] = q; }
+            }
+            if (owners == 1) score += n;
+            if (owners == 2) score -= n;
+        }
+        return score;
+    }
+};
+
+struct Settings {
+    static constexpr int simulation_scale = 635000;
+    static constexpr int simulation_overhead = 120;
+    static constexpr int local_reply = 84;
+    static constexpr int local_pressure = 27;
+    static constexpr float exploration = 0.85f;
+    static constexpr float bias = 0.12f;
+    static constexpr float rave_equiv = 220.0f;
+    static constexpr float policy_scale = 0.72f;
+    static constexpr int expand_after = 5;
+};
+
+struct Rollout {
+    Random& rng;
+    const History& h;
+    bool chance(int percent) { return int(rng.draw()>>16) < (65536*percent)/100; }
+    int countercapture(const SimBoard& b, int g) {
+        int q = g, cap = 0, value = 0, s = b.us();
+        int steps = std::min(18,int(b.size[g]));
+        for (int i = 0; i < steps; ++i) {
+            for (int d : dirs) {
+                int r = q+d, enemy = b.id[r];
+                if (b.color[r] != 3-s || b.num[enemy] != 1 || b.size[enemy] <= value)
+                    continue;
+                int p = b.liberty(enemy);
+                if (b.sensible(p,h)) { cap = p; value = b.size[enemy]; }
+            }
+            q = b.next[q];
+        }
+        return cap;
+    }
+    int urgent(const SimBoard& b) {
+        int last = b.last;
+        if (!last) return 0;
+        int g = b.id[last];
+        if (b.num[g] == 1) {
+            int p = b.liberty(g);
+            if (b.sensible(p,h)) return p;
+        }
+        int save = 0, most = 0;
+        for (int d : dirs) {
+            int q = last+d, own = b.id[q];
+            if (b.color[q] == b.us() && b.num[own] == 1 && b.size[own] > most) {
+                most = b.size[own];
+                save = own;
+            }
+        }
+        if (save && (most > 1 || chance(83))) {
+            int p = countercapture(b,save);
+            if (p) return p;
+            p = b.liberty(save);
+            if (b.sensible(p,h)) return p;
+        }
+        if (b.num[g] == 2 && chance(Settings::local_pressure)) {
+            int best = 0, quality = -1, other = 0;
+            b.air[g].each([&](int p) {
+                const Pattern& shape = b.shape(p);
+                int v = 2*shape.empty + shape.theirs + (rng.draw()&1);
+                if (v > quality) { other = best; quality = v; best = p; }
+                else other = p;
+            });
+            if (other && b.shape(other).empty <= 2 && b.sensible(best,h)) return best;
+        }
+        return 0;
+    }
+    int reply(const SimBoard& b, int last) {
+        if (!last) return 0;
+        int moves[8], weights[8], n = 0, total = 0;
+        for (int k = 0; k < 8; ++k) {
+            int p = last+ring[k];
+            if (b.color[p]) continue;
+            int w = b.shape(p).reply;
+            if (!w) continue;
+            total += w;
+            moves[n] = p;
+            weights[n++] = w;
+        }
+        for (int retry = 0; retry < 2 && n; ++retry) {
+            int cut = rng.index(total), j = 0;
+            while (cut >= weights[j]) cut -= weights[j++];
+            int p = moves[j];
+            if (b.sensible(p,h)) return p;
+            total -= weights[j];
+            weights[j] = weights[n-1];
+            moves[j] = moves[--n];
+        }
+        return 0;
+    }
+    int pick(const SimBoard& b) {
+        int p = urgent(b);
+        if (p) return p;
+        if (chance(Settings::local_reply)) {
+            p = reply(b,b.last);
+            if (p) return p;
+        }
+        int n = 361-b.occupied;
+        if (!n) return 0;
+        for (int i = 0; i < 11; ++i) {
+            p = b.empty[rng.index(n)];
+            if (b.sensible(p,h)) return p;
+        }
+        // Finish the remaining dame and captures even when almost all empty points are eyes.
+        int start = rng.index(n);
+        for (int i = 0; i < n; ++i) {
+            p = b.empty[start];
+            if (++start == n) start = 0;
+            if (b.sensible(p,h)) return p;
+        }
+        return 0;
+    }
+};
+
+struct Trace {
+    int16_t first[extent]{};
+    void add(int p, int step, int s) {
+        if (p && !first[p]) first[p] = int16_t(s == 1 ? step : -step);
+    }
+};
+
+struct Edge {
+    int move, child = -1, count = 0;
+    float prior, shape_bias, sum = 0, amaf_sum = 0, amaf_weight = 0;
+    Edge(int p, float pi, float bias) : move(p), prior(pi), shape_bias(bias) {}
+};
+struct Node {
+    std::vector<Edge> children;
+    int count = 0;
+    float sum = 0;
+};
+
+struct Player {
+    Random random;
+    std::vector<Node> nodes;
+    History history{};
+    int root = 0, allocated_edges = 0;
+    explicit Player(const Model&, uint64_t seed) : random(seed) { clear(); }
+    void clear() {
+        nodes.clear();
+        nodes.emplace_back();
+        root = allocated_edges = 0;
+    }
+    void advance(int p) {
+        for (const Edge& e : nodes[root].children) if (e.move == p && e.child >= 0) {
+            root = e.child;
+            if (allocated_edges > 550000) compact();
+            return;
+        }
+        clear();
+    }
+    void compact() {
+        std::vector<Node> kept;
+        kept.push_back(std::move(nodes[root]));
+        for (size_t i = 0; i < kept.size(); ++i) {
+            for (size_t j = 0; j < kept[i].children.size(); ++j) {
+                int child = kept[i].children[j].child;
+                if (child < 0) continue;
+                kept[i].children[j].child = int(kept.size());
+                kept.push_back(std::move(nodes[child]));
+            }
+        }
+        nodes.swap(kept);
+        root = allocated_edges = 0;
+        for (const Node& node : nodes) allocated_edges += int(node.children.size());
+    }
+    void expand(Node& node, const SimBoard& b) {
+        Surroundings env(b);
+        float maximum = -100.0f, norm = 0;
+        auto& edges = node.children;
+        edges.reserve(362-b.occupied);
+        for (int i = 0; i < 361-b.occupied; ++i) {
+            int p = b.empty[i];
+            if (!b.permissible(p,history)) continue;
+            Shape a = inspect(b,p);
+            if (a.eye && !a.save) continue;
+            if (a.liberties <= 1 && !a.capture && a.mass > 1) continue;
+            float v = move_value(b,env,p,a);
+            if (a.liberties == 1 && !a.capture) v -= 1.2f;
+            edges.emplace_back(p,v,0);
+            maximum = std::max(maximum,v);
+        }
+        float pass = -5.0f;
+        if (b.occupied < 150) pass = -20.0f;
+        if (b.passes) {
+            float lead = (b.area()-komi)*(b.us()==1 ? 1.0f : -1.0f);
+            if (lead > 0 && b.occupied > 120) pass = std::max(6.0f,maximum+1.2f);
+        }
+        maximum = std::max(maximum,pass);
+        edges.emplace_back(0,pass,0);
+        for (Edge& e : edges) {
+            float delta = e.prior-maximum;
+            e.shape_bias = std::max(-2.0f,delta*0.27f);
+            e.prior = std::exp(Settings::policy_scale*std::max(-30.0f,delta));
+            norm += e.prior;
+        }
+        for (Edge& e : edges) e.prior /= norm;
+        allocated_edges += int(edges.size());
+    }
+    int select(const Node& node) {
+        float parent = node.count ? node.sum/node.count : 0.5f;
+        float scale = Settings::exploration*std::sqrt(float(node.count+2));
+        int best = 0;
+        float high = -100;
+        for (int j = 0; j < int(node.children.size()); ++j) {
+            const Edge& e = node.children[j];
+            float n = float(e.count), a = e.amaf_weight;
+            float rave = (e.amaf_sum+4*parent)/(a+4);
+            float direct = (e.sum+1.5f*parent)/(n+1.5f);
+            float beta = a / (a + (1+n)*(1+a/Settings::rave_equiv));
+            float value = direct + beta*(rave-direct);
+            value += scale*e.prior/(1+n);
+            value += Settings::bias*e.shape_bias/(1+0.08f*n);
+            if (value > high) { high = value; best = j; }
+        }
+        return best;
+    }
+    static float outcome(float score) {
+        float x = score-komi;
+        return 0.5f + 0.20f*(x > 0 ? 1 : -1) + 0.30f*x/(std::abs(x)+20.0f);
+    }
+    void simulate(const SimBoard& start) {
+        SimBoard b = start;
+        Trace trace;
+        int path[64], picks[64], depth = 0, nd = root;
+        while (b.passes < 2 && b.ply < limit && depth < 64) {
+            if (nodes[nd].children.empty()) {
+                if (nodes[nd].count < Settings::expand_after && nd != root) break;
+                expand(nodes[nd],b);
+            }
+            int j = select(nodes[nd]);
+            int p = nodes[nd].children[j].move;
+            path[depth] = nd;
+            picks[depth++] = j;
+            trace.add(p,depth,b.us());
+            b.play(p,history);
+            int child = nodes[nd].children[j].child;
+            if (child < 0) {
+                child = int(nodes.size());
+                nodes[nd].children[j].child = child;
+                nodes.emplace_back();
+            }
+            nd = child;
+        }
+        Rollout rollout{random,history};
+        int stop = std::min(limit, start.ply + 130 + (361-start.occupied)*2);
+        while (b.passes < 2 && b.ply < stop) {
+            int p = rollout.pick(b);
+            trace.add(p,b.ply-start.ply+1,b.us());
+            b.play(p,history);
+        }
+        float black = outcome(float(b.area()));
+        float v = side(start.ply+depth)==1 ? black : 1-black;
+        ++nodes[nd].count;
+        nodes[nd].sum += v;
+        int length = std::max(1,b.ply-start.ply);
+        float decay = 0.58f/length;
+        for (int k = depth-1; k >= 0; --k) {
+            v = 1-v;
+            Node& node = nodes[path[k]];
+            ++node.count;
+            node.sum += v;
+            Edge& chosen = node.children[picks[k]];
+            ++chosen.count;
+            chosen.sum += v;
+            int sign = side(start.ply+k)==1 ? 1 : -1;
+            for (Edge& e : node.children) {
+                int when = sign*trace.first[e.move];
+                if (when <= k) continue;
+                float weight = 1.0f-decay*(when-k-1);
+                e.amaf_weight += weight;
+                e.amaf_sum += weight*v;
+            }
+        }
+    }
+    int search(const Board& b, const History& h, int budget, task::Counts& out) {
+        history = h;
+        SimBoard start(b);
+        if (nodes[root].children.empty()) expand(nodes[root],start);
+        int runs = std::min({3072,std::max(0,budget),
+                    Settings::simulation_scale/(Settings::simulation_overhead+361-b.occupied)});
+        for (int k = 0; k < runs; ++k) simulate(start);
+        const auto& edges = nodes[root].children;
+        int best = -1, total = 0;
+        for (int j = 0; j < int(edges.size()); ++j) {
+            const Edge& e = edges[j];
+            if (!b.legal(e.move,h)) continue;
+            if (e.count) { out[e.move] = e.count; total += e.count; }
+            if (best < 0 || e.prior > edges[best].prior) best = j;
+        }
+        if (best >= 0 && !total) out[edges[best].move] = 1;
+        if (best < 0) out[0] = 1;
+        return runs;
+    }
+};
+}

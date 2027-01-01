@@ -237,6 +237,8 @@ bash four-cv-tasks/train.sh nyu
 
 ## 十九路围棋
 
+[6.2 Astra](https://github.com/Trinkle23897/beating-neural-nets/tree/main/go/6.2#readme) 和 [6.3 Astra](https://github.com/Trinkle23897/beating-neural-nets/tree/main/go/6.3#readme) 的表里列出了第 0 到 300 轮实际用的棋手。点 C++ 和 Weights 两列的数字，就能看到这轮用的源码和权重。数字表示这份文件第一次出现的轮次。`lineage.csv` 记录了文件路径和解压后的 SHA-256。
+
 <details markdown="1">
 <summary>想从零跑 300 轮，怎么只把三个胜率告诉 Astra？</summary>
 
@@ -262,7 +264,15 @@ printf 'genmove B\nstats\nquit\n' | go/6.3/selected/player --policy go/6.3/selec
 go/6.3/selected/player --policy go/6.3/selected/policy.bin --selfplay 1 --seed 17 --visits 64 > game.txt
 ~~~
 
-`start/` 是首版，`selected/` 是入选版。6.2 选中第 127 轮。6.3 选中第 300 轮的版本，它最早在第 227 轮出现。表里的 300 表示选型完成。每版的 `lineage.csv` 把每轮的源代码和权重对应到 SHA-256，`revisions.tar.xz` 保存历次源码。只提供首版和入选版可直接对弈的配置。
+`start/` 是第 0 轮的棋手，`selected/` 是拿去单独测 512 盘的棋手。图上终测都标在第 300 轮，6.2 选的是第 127 轮的棋手。6.3 选的是第 300 轮的棋手，它在第 227 轮就出现了。
+
+6.3 从第 9 轮开始用上了自弈学到的权重。可以先看它从第 8 轮到第 9 轮改了什么，再让第 9 轮的棋手下一手。看 diff 不需要权重。如果克隆时跳过了 LFS，第二条命令只下载这一份。
+
+~~~sh
+python3 go/rounds.py 6.3 9 --diff
+git lfs pull --include="go/6.3/rounds/009.bin.xz"
+printf 'genmove B\nstats\nquit\n' | python3 go/rounds.py 6.3 9 --visits 3072
+~~~
 
 ### 换对手测一遍
 
