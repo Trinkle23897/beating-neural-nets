@@ -226,23 +226,29 @@ def go():
                     f"{results['win']}/512",
                     f"{results['win'] / 512:.1%}",
                 )
-        assert lineage[0]["source"] == "start/solution.h"
-        assert lineage[selected]["source"] == "selected/solution.h"
+        for i, folder in [(0, "start"), (selected, "selected")]:
+            assert (d / folder / "solution.h").read_bytes() == (
+                d / lineage[i]["source"]
+            ).read_bytes()
         assert lineage[selected]["weights"] == "selected/policy.bin"
         first, files, skipped = {}, {}, 0
         for i, r in enumerate(lineage):
             pair = r["source_sha256"], r["weights_sha256"]
             assert int(r["first_seen"]) == first.setdefault(pair, i)
-            assert r["source"] and bool(r["weights"]) == bool(r["weights_sha256"])
-            for key in ("source", "weights"):
-                name, digest = r[key], r[key + "_sha256"]
-                if not name:
-                    continue
-                if name not in files:
-                    data = read_artifact(d / name, digest, allow_pointer=True)
-                    skipped += data is None
-                    files[name] = digest
-                assert files[name] == digest
+            assert r["source"] == f"rounds/{i:03}.h"
+            read_artifact(d / r["source"], r["source_sha256"])
+
+            name, digest = r["weights"], r["weights_sha256"]
+            assert bool(name) == bool(digest)
+            if not name:
+                continue
+            path = d / name
+            alias = (d / r["source"]).with_suffix("".join(path.suffixes))
+            assert alias.samefile(path)
+            if name not in files:
+                skipped += read_artifact(path, digest, allow_pointer=True) is None
+                files[name] = digest
+            assert files[name] == digest
         print(
             f"Go {version}: {len(lineage)} rounds, {len(first)} players, {skipped} LFS files skipped"
         )

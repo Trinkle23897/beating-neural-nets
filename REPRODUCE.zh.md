@@ -237,7 +237,9 @@ bash four-cv-tasks/train.sh nyu
 
 ## 十九路围棋
 
-[6.2 Astra](https://github.com/Trinkle23897/beating-neural-nets/tree/main/go/6.2#readme) 和 [6.3 Astra](https://github.com/Trinkle23897/beating-neural-nets/tree/main/go/6.3#readme) 的表里列出了第 0 到 300 轮实际用的棋手。点 C++ 和 Weights 两列的数字，就能看到这轮用的源码和权重。数字表示这份文件第一次出现的轮次。`lineage.csv` 记录了文件路径和解压后的 SHA-256。
+[6.2 Astra](https://github.com/Trinkle23897/beating-neural-nets/tree/main/go/6.2#readme) 和 [6.3 Astra](https://github.com/Trinkle23897/beating-neural-nets/tree/main/go/6.3#readme) 的逐轮记录里，点 C++ 看源码，点 Weights 下载权重。看 `vs. previous` 就知道比上一轮改了什么。C++、Weights 和 Player 里的 `New` 表示首次出现，`= 129` 表示和第 129 轮一样。代码和权重都相同，才算同一个棋手（Player）。
+
+比如 6.2 第 300 轮和第 299 轮比，只换了代码。和第 129 轮比，代码和权重都没变。想看同一个棋手测过哪几轮，可以查 [6.2](https://github.com/Trinkle23897/beating-neural-nets/tree/main/go/6.2/rounds#readme) 和 [6.3](https://github.com/Trinkle23897/beating-neural-nets/tree/main/go/6.3/rounds#readme) 的复测表。`lineage.csv` 里有每轮的文件路径和解压后的 SHA-256。
 
 <details markdown="1">
 <summary>想从零跑 300 轮，怎么只把三个胜率告诉 Astra？</summary>

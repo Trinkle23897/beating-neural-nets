@@ -237,7 +237,9 @@ bash four-cv-tasks/train.sh nyu
 
 ## 19×19 Go
 
-Browse rounds 0–300 for [6.2 Astra](https://github.com/Trinkle23897/beating-neural-nets/tree/main/go/6.2#readme) and [6.3 Astra](https://github.com/Trinkle23897/beating-neural-nets/tree/main/go/6.3#readme). Each row links to the C++ source and any weights used in that round. The number on each link gives the first round that used that file. `lineage.csv` records the paths and SHA-256 hashes of the uncompressed files.
+The round tables for [6.2 Astra](https://github.com/Trinkle23897/beating-neural-nets/tree/main/go/6.2#readme) and [6.3 Astra](https://github.com/Trinkle23897/beating-neural-nets/tree/main/go/6.3#readme) link to the C++ source and weights. `vs. previous` compares consecutive rounds. In the C++, Weights and Player columns, `New` marks a first appearance and `= 129` means identical to round 129. A player matches only when both the code and weights match.
+
+For example, 6.2 changed only the code between rounds 299 and 300. The resulting player was identical to the one from round 129. The repeat tables for [6.2](https://github.com/Trinkle23897/beating-neural-nets/tree/main/go/6.2/rounds#readme) and [6.3](https://github.com/Trinkle23897/beating-neural-nets/tree/main/go/6.3/rounds#readme) group evaluations by player. `lineage.csv` records the paths and SHA-256 hashes of the uncompressed files.
 
 <details markdown="1">
 <summary>How do I run 300 rounds and return just three win rates?</summary>

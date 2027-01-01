@@ -2,7 +2,7 @@
 
 Try [round 8](rounds/008.h) and [round 9](rounds/009.h#L551-L690). Round 9 is the first with saved weights. It looks up 13 entries per move and adds their log scores. See [how it updates the table from self-play](rounds/009.h#L627-L687). The [selected player’s file](selected/solution.h#L1091-L1145) also stores replies to the last move and an evaluator for territory.
 
-The held-out test used **round 300**, the same code and weights first evaluated in round 227.
+I used [round 300](rounds/300.h) for the 512 games against each opponent. Rounds 298, 299 and 300 retested the players from rounds 180, 198 and 227, respectively.
 
 [Selected player](selected/solution.h) · [SHA-256 and file paths](lineage.csv) · [All source files in one archive](revisions.tar.xz) · [Setup](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-go) · [复现说明](https://trinkle23897.github.io/beating-neural-nets/#zh-appendix-go)
 
@@ -16,310 +16,312 @@ printf 'genmove B\nstats\nquit\n' | python3 go/rounds.py 6.3 9 --visits 3072
 
 ## Development results
 
-Round 0 is the initial player. Click a number under **C++** or **Weights** to open that file. The link number gives the first round that used that file. A dash means no weights were required. **First seen** tracks the pair of files together. There are 221 source files, 17 weight files and 226 distinct players.
+**vs. previous** shows what changed since the preceding round. **C++**, **Weights** and **Player** track when each first appeared. `New` marks a first appearance, `= 227` means identical to round 227, and a dash means no weights were used. A player matches only when both the code and the weights match. Round 118 combined the code from round 116 with the weights from round 117 for the first time.
 
-Each opponent column counts wins in 32 games that round. The [512-game tests](../../results/go.csv) used separate seeds.
+Round 236 introduced the last new player. Rounds 237–300 retested 17 earlier players. See [which rounds used the same player](rounds/README.md).
 
-| Round | C++ | Weights | First seen | Pachi 500 | GNU Go 10 | KataGo S65M |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | [0](start/solution.h) | — | 0 | 0 | 0 | 0 |
-| 1 | [1](rounds/001.h) | — | 1 | 4 | 0 | 0 |
-| 2 | [2](rounds/002.h) | — | 2 | 2 | 3 | 1 |
-| 3 | [3](rounds/003.h) | — | 3 | 3 | 0 | 0 |
-| 4 | [4](rounds/004.h) | — | 4 | 4 | 3 | 0 |
-| 5 | [5](rounds/005.h) | — | 5 | 8 | 3 | 0 |
-| 6 | [6](rounds/006.h) | — | 6 | 0 | 2 | 0 |
-| 7 | [7](rounds/007.h) | — | 7 | 3 | 1 | 0 |
-| 8 | [8](rounds/008.h) | — | 8 | 6 | 6 | 0 |
-| 9 | [9](rounds/009.h) | [9](rounds/009.bin.xz) | 9 | 12 | 4 | 0 |
-| 10 | [10](rounds/010.h) | [9](rounds/009.bin.xz) | 10 | 11 | 8 | 0 |
-| 11 | [11](rounds/011.h) | [9](rounds/009.bin.xz) | 11 | 6 | 4 | 0 |
-| 12 | [12](rounds/012.h) | [9](rounds/009.bin.xz) | 12 | 6 | 3 | 0 |
-| 13 | [13](rounds/013.h) | [9](rounds/009.bin.xz) | 13 | 8 | 7 | 1 |
-| 14 | [14](rounds/014.h) | [14](rounds/014.bin.xz) | 14 | 11 | 9 | 2 |
-| 15 | [15](rounds/015.h) | [14](rounds/014.bin.xz) | 15 | 8 | 9 | 1 |
-| 16 | [16](rounds/016.h) | [14](rounds/014.bin.xz) | 16 | 10 | 11 | 0 |
-| 17 | [17](rounds/017.h) | [14](rounds/014.bin.xz) | 17 | 15 | 9 | 1 |
-| 18 | [18](rounds/018.h) | [14](rounds/014.bin.xz) | 18 | 11 | 7 | 0 |
-| 19 | [19](rounds/019.h) | [14](rounds/014.bin.xz) | 19 | 8 | 11 | 1 |
-| 20 | [20](rounds/020.h) | [14](rounds/014.bin.xz) | 20 | 13 | 5 | 2 |
-| 21 | [21](rounds/021.h) | [14](rounds/014.bin.xz) | 21 | 11 | 6 | 0 |
-| 22 | [22](rounds/022.h) | [14](rounds/014.bin.xz) | 22 | 10 | 7 | 2 |
-| 23 | [23](rounds/023.h) | [14](rounds/014.bin.xz) | 23 | 7 | 11 | 0 |
-| 24 | [24](rounds/024.h) | [14](rounds/014.bin.xz) | 24 | 8 | 7 | 1 |
-| 25 | [25](rounds/025.h) | [14](rounds/014.bin.xz) | 25 | 9 | 5 | 0 |
-| 26 | [26](rounds/026.h) | [26](rounds/026.bin.xz) | 26 | 14 | 15 | 3 |
-| 27 | [27](rounds/027.h) | [26](rounds/026.bin.xz) | 27 | 10 | 7 | 1 |
-| 28 | [28](rounds/028.h) | [26](rounds/026.bin.xz) | 28 | 11 | 12 | 3 |
-| 29 | [29](rounds/029.h) | [26](rounds/026.bin.xz) | 29 | 9 | 9 | 0 |
-| 30 | [30](rounds/030.h) | [26](rounds/026.bin.xz) | 30 | 16 | 8 | 0 |
-| 31 | [31](rounds/031.h) | [26](rounds/026.bin.xz) | 31 | 18 | 10 | 3 |
-| 32 | [32](rounds/032.h) | [26](rounds/026.bin.xz) | 32 | 7 | 4 | 3 |
-| 33 | [33](rounds/033.h) | [26](rounds/026.bin.xz) | 33 | 16 | 8 | 1 |
-| 34 | [34](rounds/034.h) | [26](rounds/026.bin.xz) | 34 | 14 | 13 | 0 |
-| 35 | [35](rounds/035.h) | [26](rounds/026.bin.xz) | 35 | 15 | 9 | 1 |
-| 36 | [36](rounds/036.h) | [26](rounds/026.bin.xz) | 36 | 10 | 9 | 1 |
-| 37 | [37](rounds/037.h) | [26](rounds/026.bin.xz) | 37 | 9 | 14 | 1 |
-| 38 | [38](rounds/038.h) | [26](rounds/026.bin.xz) | 38 | 10 | 10 | 1 |
-| 39 | [39](rounds/039.h) | [26](rounds/026.bin.xz) | 39 | 10 | 16 | 1 |
-| 40 | [40](rounds/040.h) | [40](rounds/040.bin.xz) | 40 | 16 | 18 | 0 |
-| 41 | [41](rounds/041.h) | [40](rounds/040.bin.xz) | 41 | 11 | 13 | 1 |
-| 42 | [42](rounds/042.h) | [40](rounds/040.bin.xz) | 42 | 15 | 8 | 1 |
-| 43 | [43](rounds/043.h) | [40](rounds/040.bin.xz) | 43 | 17 | 12 | 1 |
-| 44 | [44](rounds/044.h) | [40](rounds/040.bin.xz) | 44 | 16 | 6 | 1 |
-| 45 | [45](rounds/045.h) | [40](rounds/040.bin.xz) | 45 | 11 | 8 | 0 |
-| 46 | [46](rounds/046.h) | [40](rounds/040.bin.xz) | 46 | 11 | 11 | 2 |
-| 47 | [47](rounds/047.h) | [40](rounds/040.bin.xz) | 47 | 13 | 11 | 1 |
-| 48 | [48](rounds/048.h) | [40](rounds/040.bin.xz) | 48 | 14 | 8 | 1 |
-| 49 | [49](rounds/049.h) | [40](rounds/040.bin.xz) | 49 | 9 | 19 | 2 |
-| 50 | [50](rounds/050.h) | [40](rounds/040.bin.xz) | 50 | 16 | 7 | 0 |
-| 51 | [51](rounds/051.h) | [40](rounds/040.bin.xz) | 51 | 16 | 8 | 1 |
-| 52 | [52](rounds/052.h) | [40](rounds/040.bin.xz) | 52 | 12 | 12 | 2 |
-| 53 | [53](rounds/053.h) | [40](rounds/040.bin.xz) | 53 | 15 | 9 | 3 |
-| 54 | [54](rounds/054.h) | [40](rounds/040.bin.xz) | 54 | 12 | 6 | 0 |
-| 55 | [55](rounds/055.h) | [40](rounds/040.bin.xz) | 55 | 17 | 14 | 0 |
-| 56 | [56](rounds/056.h) | [40](rounds/040.bin.xz) | 56 | 14 | 8 | 0 |
-| 57 | [57](rounds/057.h) | [40](rounds/040.bin.xz) | 57 | 17 | 6 | 2 |
-| 58 | [58](rounds/058.h) | [58](rounds/058.bin.xz) | 58 | 13 | 9 | 0 |
-| 59 | [59](rounds/059.h) | [58](rounds/058.bin.xz) | 59 | 14 | 8 | 1 |
-| 60 | [60](rounds/060.h) | [58](rounds/058.bin.xz) | 60 | 12 | 7 | 0 |
-| 61 | [61](rounds/061.h) | [58](rounds/058.bin.xz) | 61 | 10 | 3 | 0 |
-| 62 | [62](rounds/062.h) | [58](rounds/058.bin.xz) | 62 | 13 | 8 | 0 |
-| 63 | [63](rounds/063.h) | [58](rounds/058.bin.xz) | 63 | 17 | 18 | 2 |
-| 64 | [64](rounds/064.h) | [58](rounds/058.bin.xz) | 64 | 14 | 13 | 2 |
-| 65 | [65](rounds/065.h) | [58](rounds/058.bin.xz) | 65 | 16 | 8 | 0 |
-| 66 | [66](rounds/066.h) | [58](rounds/058.bin.xz) | 66 | 1 | 5 | 0 |
-| 67 | [67](rounds/067.h) | [58](rounds/058.bin.xz) | 67 | 11 | 8 | 0 |
-| 68 | [68](rounds/068.h) | [58](rounds/058.bin.xz) | 68 | 16 | 9 | 0 |
-| 69 | [69](rounds/069.h) | [58](rounds/058.bin.xz) | 69 | 13 | 10 | 0 |
-| 70 | [70](rounds/070.h) | [58](rounds/058.bin.xz) | 70 | 16 | 10 | 2 |
-| 71 | [71](rounds/071.h) | [58](rounds/058.bin.xz) | 71 | 14 | 12 | 2 |
-| 72 | [72](rounds/072.h) | [58](rounds/058.bin.xz) | 72 | 27 | 16 | 1 |
-| 73 | [73](rounds/073.h) | [58](rounds/058.bin.xz) | 73 | 6 | 8 | 1 |
-| 74 | [74](rounds/074.h) | [58](rounds/058.bin.xz) | 74 | 17 | 11 | 1 |
-| 75 | [75](rounds/075.h) | [58](rounds/058.bin.xz) | 75 | 19 | 13 | 2 |
-| 76 | [72](rounds/072.h) | [58](rounds/058.bin.xz) | 72 | 19 | 9 | 1 |
-| 77 | [63](rounds/063.h) | [58](rounds/058.bin.xz) | 63 | 19 | 19 | 2 |
-| 78 | [72](rounds/072.h) | [58](rounds/058.bin.xz) | 72 | 22 | 13 | 1 |
-| 79 | [75](rounds/075.h) | [58](rounds/058.bin.xz) | 75 | 9 | 4 | 1 |
-| 80 | [72](rounds/072.h) | [58](rounds/058.bin.xz) | 72 | 15 | 14 | 6 |
-| 81 | [81](rounds/081.h) | [81](rounds/081.bin.xz) | 81 | 19 | 15 | 1 |
-| 82 | [82](rounds/082.h) | [81](rounds/081.bin.xz) | 82 | 21 | 10 | 2 |
-| 83 | [83](rounds/083.h) | [81](rounds/081.bin.xz) | 83 | 15 | 20 | 1 |
-| 84 | [84](rounds/084.h) | [81](rounds/081.bin.xz) | 84 | 17 | 17 | 5 |
-| 85 | [85](rounds/085.h) | [81](rounds/081.bin.xz) | 85 | 15 | 9 | 5 |
-| 86 | [86](rounds/086.h) | [81](rounds/081.bin.xz) | 86 | 18 | 15 | 1 |
-| 87 | [87](rounds/087.h) | [81](rounds/081.bin.xz) | 87 | 22 | 19 | 4 |
-| 88 | [88](rounds/088.h) | [81](rounds/081.bin.xz) | 88 | 17 | 14 | 1 |
-| 89 | [89](rounds/089.h) | [81](rounds/081.bin.xz) | 89 | 18 | 15 | 2 |
-| 90 | [90](rounds/090.h) | [81](rounds/081.bin.xz) | 90 | 14 | 20 | 3 |
-| 91 | [91](rounds/091.h) | [81](rounds/081.bin.xz) | 91 | 15 | 15 | 7 |
-| 92 | [92](rounds/092.h) | [81](rounds/081.bin.xz) | 92 | 14 | 17 | 1 |
-| 93 | [93](rounds/093.h) | [81](rounds/081.bin.xz) | 93 | 12 | 10 | 0 |
-| 94 | [94](rounds/094.h) | [81](rounds/081.bin.xz) | 94 | 22 | 21 | 2 |
-| 95 | [95](rounds/095.h) | [81](rounds/081.bin.xz) | 95 | 21 | 16 | 2 |
-| 96 | [96](rounds/096.h) | [81](rounds/081.bin.xz) | 96 | 19 | 14 | 4 |
-| 97 | [97](rounds/097.h) | [81](rounds/081.bin.xz) | 97 | 17 | 15 | 2 |
-| 98 | [98](rounds/098.h) | [81](rounds/081.bin.xz) | 98 | 22 | 15 | 0 |
-| 99 | [99](rounds/099.h) | [81](rounds/081.bin.xz) | 99 | 17 | 15 | 3 |
-| 100 | [100](rounds/100.h) | [81](rounds/081.bin.xz) | 100 | 17 | 20 | 3 |
-| 101 | [101](rounds/101.h) | [101](rounds/101.bin.xz) | 101 | 21 | 12 | 5 |
-| 102 | [102](rounds/102.h) | [101](rounds/101.bin.xz) | 102 | 21 | 18 | 2 |
-| 103 | [103](rounds/103.h) | [101](rounds/101.bin.xz) | 103 | 20 | 11 | 2 |
-| 104 | [104](rounds/104.h) | [101](rounds/101.bin.xz) | 104 | 21 | 14 | 6 |
-| 105 | [105](rounds/105.h) | [101](rounds/101.bin.xz) | 105 | 21 | 15 | 2 |
-| 106 | [106](rounds/106.h) | [101](rounds/101.bin.xz) | 106 | 20 | 20 | 1 |
-| 107 | [107](rounds/107.h) | [101](rounds/101.bin.xz) | 107 | 21 | 18 | 3 |
-| 108 | [108](rounds/108.h) | [101](rounds/101.bin.xz) | 108 | 26 | 22 | 6 |
-| 109 | [109](rounds/109.h) | [101](rounds/101.bin.xz) | 109 | 19 | 9 | 4 |
-| 110 | [110](rounds/110.h) | [101](rounds/101.bin.xz) | 110 | 26 | 21 | 2 |
-| 111 | [111](rounds/111.h) | [101](rounds/101.bin.xz) | 111 | 18 | 18 | 4 |
-| 112 | [112](rounds/112.h) | [101](rounds/101.bin.xz) | 112 | 17 | 22 | 2 |
-| 113 | [113](rounds/113.h) | [101](rounds/101.bin.xz) | 113 | 18 | 18 | 2 |
-| 114 | [114](rounds/114.h) | [101](rounds/101.bin.xz) | 114 | 25 | 17 | 2 |
-| 115 | [115](rounds/115.h) | [101](rounds/101.bin.xz) | 115 | 22 | 19 | 1 |
-| 116 | [116](rounds/116.h) | [101](rounds/101.bin.xz) | 116 | 26 | 22 | 3 |
-| 117 | [117](rounds/117.h) | [117](rounds/117.bin.xz) | 117 | 18 | 18 | 3 |
-| 118 | [116](rounds/116.h) | [117](rounds/117.bin.xz) | 118 | 21 | 19 | 2 |
-| 119 | [110](rounds/110.h) | [117](rounds/117.bin.xz) | 119 | 20 | 18 | 2 |
-| 120 | [120](rounds/120.h) | [117](rounds/117.bin.xz) | 120 | 21 | 19 | 6 |
-| 121 | [121](rounds/121.h) | [117](rounds/117.bin.xz) | 121 | 23 | 17 | 1 |
-| 122 | [122](rounds/122.h) | [117](rounds/117.bin.xz) | 122 | 15 | 22 | 1 |
-| 123 | [123](rounds/123.h) | [117](rounds/117.bin.xz) | 123 | 21 | 15 | 1 |
-| 124 | [124](rounds/124.h) | [117](rounds/117.bin.xz) | 124 | 19 | 17 | 2 |
-| 125 | [125](rounds/125.h) | [117](rounds/117.bin.xz) | 125 | 21 | 15 | 5 |
-| 126 | [126](rounds/126.h) | [117](rounds/117.bin.xz) | 126 | 21 | 19 | 5 |
-| 127 | [127](rounds/127.h) | [117](rounds/117.bin.xz) | 127 | 25 | 19 | 5 |
-| 128 | [128](rounds/128.h) | [117](rounds/117.bin.xz) | 128 | 17 | 18 | 5 |
-| 129 | [129](rounds/129.h) | [117](rounds/117.bin.xz) | 129 | 24 | 22 | 4 |
-| 130 | [130](rounds/130.h) | [117](rounds/117.bin.xz) | 130 | 20 | 21 | 4 |
-| 131 | [131](rounds/131.h) | [131](rounds/131.bin.xz) | 131 | 18 | 17 | 4 |
-| 132 | [132](rounds/132.h) | [131](rounds/131.bin.xz) | 132 | 20 | 22 | 5 |
-| 133 | [133](rounds/133.h) | [131](rounds/131.bin.xz) | 133 | 23 | 19 | 4 |
-| 134 | [134](rounds/134.h) | [131](rounds/131.bin.xz) | 134 | 21 | 17 | 1 |
-| 135 | [135](rounds/135.h) | [131](rounds/131.bin.xz) | 135 | 20 | 22 | 4 |
-| 136 | [136](rounds/136.h) | [131](rounds/131.bin.xz) | 136 | 25 | 25 | 2 |
-| 137 | [137](rounds/137.h) | [131](rounds/131.bin.xz) | 137 | 19 | 18 | 4 |
-| 138 | [138](rounds/138.h) | [131](rounds/131.bin.xz) | 138 | 21 | 20 | 1 |
-| 139 | [139](rounds/139.h) | [131](rounds/131.bin.xz) | 139 | 20 | 16 | 3 |
-| 140 | [140](rounds/140.h) | [131](rounds/131.bin.xz) | 140 | 17 | 19 | 0 |
-| 141 | [141](rounds/141.h) | [131](rounds/131.bin.xz) | 141 | 18 | 16 | 4 |
-| 142 | [142](rounds/142.h) | [131](rounds/131.bin.xz) | 142 | 24 | 15 | 4 |
-| 143 | [143](rounds/143.h) | [143](rounds/143.bin.xz) | 143 | 20 | 17 | 2 |
-| 144 | [144](rounds/144.h) | [143](rounds/143.bin.xz) | 144 | 22 | 19 | 6 |
-| 145 | [145](rounds/145.h) | [143](rounds/143.bin.xz) | 145 | 22 | 13 | 3 |
-| 146 | [146](rounds/146.h) | [143](rounds/143.bin.xz) | 146 | 20 | 16 | 3 |
-| 147 | [147](rounds/147.h) | [143](rounds/143.bin.xz) | 147 | 18 | 11 | 0 |
-| 148 | [148](rounds/148.h) | [143](rounds/143.bin.xz) | 148 | 21 | 15 | 4 |
-| 149 | [149](rounds/149.h) | [143](rounds/143.bin.xz) | 149 | 21 | 15 | 2 |
-| 150 | [150](rounds/150.h) | [143](rounds/143.bin.xz) | 150 | 23 | 14 | 5 |
-| 151 | [151](rounds/151.h) | [143](rounds/143.bin.xz) | 151 | 21 | 18 | 6 |
-| 152 | [152](rounds/152.h) | [143](rounds/143.bin.xz) | 152 | 18 | 13 | 4 |
-| 153 | [153](rounds/153.h) | [143](rounds/143.bin.xz) | 153 | 20 | 18 | 2 |
-| 154 | [154](rounds/154.h) | [143](rounds/143.bin.xz) | 154 | 21 | 19 | 3 |
-| 155 | [155](rounds/155.h) | [143](rounds/143.bin.xz) | 155 | 21 | 14 | 6 |
-| 156 | [156](rounds/156.h) | [143](rounds/143.bin.xz) | 156 | 27 | 14 | 1 |
-| 157 | [157](rounds/157.h) | [157](rounds/157.bin.xz) | 157 | 21 | 15 | 2 |
-| 158 | [158](rounds/158.h) | [157](rounds/157.bin.xz) | 158 | 23 | 23 | 3 |
-| 159 | [159](rounds/159.h) | [157](rounds/157.bin.xz) | 159 | 25 | 22 | 8 |
-| 160 | [160](rounds/160.h) | [157](rounds/157.bin.xz) | 160 | 21 | 19 | 2 |
-| 161 | [161](rounds/161.h) | [157](rounds/157.bin.xz) | 161 | 23 | 23 | 1 |
-| 162 | [162](rounds/162.h) | [157](rounds/157.bin.xz) | 162 | 23 | 16 | 5 |
-| 163 | [163](rounds/163.h) | [157](rounds/157.bin.xz) | 163 | 26 | 12 | 2 |
-| 164 | [164](rounds/164.h) | [157](rounds/157.bin.xz) | 164 | 23 | 17 | 3 |
-| 165 | [165](rounds/165.h) | [157](rounds/157.bin.xz) | 165 | 17 | 16 | 1 |
-| 166 | [166](rounds/166.h) | [157](rounds/157.bin.xz) | 166 | 22 | 25 | 3 |
-| 167 | [167](rounds/167.h) | [157](rounds/157.bin.xz) | 167 | 23 | 21 | 1 |
-| 168 | [168](rounds/168.h) | [157](rounds/157.bin.xz) | 168 | 16 | 20 | 3 |
-| 169 | [169](rounds/169.h) | [169](rounds/169.bin.xz) | 169 | 26 | 11 | 0 |
-| 170 | [170](rounds/170.h) | [169](rounds/169.bin.xz) | 170 | 20 | 21 | 6 |
-| 171 | [171](rounds/171.h) | [169](rounds/169.bin.xz) | 171 | 22 | 25 | 3 |
-| 172 | [172](rounds/172.h) | [169](rounds/169.bin.xz) | 172 | 21 | 18 | 2 |
-| 173 | [173](rounds/173.h) | [169](rounds/169.bin.xz) | 173 | 17 | 20 | 2 |
-| 174 | [174](rounds/174.h) | [169](rounds/169.bin.xz) | 174 | 30 | 19 | 2 |
-| 175 | [175](rounds/175.h) | [169](rounds/169.bin.xz) | 175 | 22 | 18 | 5 |
-| 176 | [176](rounds/176.h) | [169](rounds/169.bin.xz) | 176 | 20 | 20 | 3 |
-| 177 | [177](rounds/177.h) | [169](rounds/169.bin.xz) | 177 | 23 | 20 | 3 |
-| 178 | [178](rounds/178.h) | [169](rounds/169.bin.xz) | 178 | 21 | 19 | 5 |
-| 179 | [179](rounds/179.h) | [169](rounds/169.bin.xz) | 179 | 22 | 21 | 6 |
-| 180 | [180](rounds/180.h) | [169](rounds/169.bin.xz) | 180 | 28 | 17 | 5 |
-| 181 | [174](rounds/174.h) | [169](rounds/169.bin.xz) | 174 | 24 | 16 | 1 |
-| 182 | [180](rounds/180.h) | [169](rounds/169.bin.xz) | 180 | 22 | 16 | 2 |
-| 183 | [174](rounds/174.h) | [169](rounds/169.bin.xz) | 174 | 21 | 17 | 3 |
-| 184 | [159](rounds/159.h) | [157](rounds/157.bin.xz) | 159 | 23 | 20 | 4 |
-| 185 | [174](rounds/174.h) | [169](rounds/169.bin.xz) | 174 | 23 | 19 | 3 |
-| 186 | [108](rounds/108.h) | [101](rounds/101.bin.xz) | 108 | 22 | 23 | 4 |
-| 187 | [187](rounds/187.h) | [187](rounds/187.bin.xz) | 187 | 22 | 19 | 2 |
-| 188 | [188](rounds/188.h) | [187](rounds/187.bin.xz) | 188 | 20 | 14 | 4 |
-| 189 | [189](rounds/189.h) | [187](rounds/187.bin.xz) | 189 | 21 | 16 | 5 |
-| 190 | [190](rounds/190.h) | [187](rounds/187.bin.xz) | 190 | 18 | 13 | 3 |
-| 191 | [191](rounds/191.h) | [187](rounds/187.bin.xz) | 191 | 24 | 15 | 5 |
-| 192 | [192](rounds/192.h) | [187](rounds/187.bin.xz) | 192 | 23 | 19 | 4 |
-| 193 | [193](rounds/193.h) | [187](rounds/187.bin.xz) | 193 | 24 | 17 | 4 |
-| 194 | [194](rounds/194.h) | [187](rounds/187.bin.xz) | 194 | 22 | 20 | 0 |
-| 195 | [195](rounds/195.h) | [187](rounds/187.bin.xz) | 195 | 23 | 23 | 4 |
-| 196 | [196](rounds/196.h) | [187](rounds/187.bin.xz) | 196 | 22 | 19 | 0 |
-| 197 | [197](rounds/197.h) | [197](rounds/197.bin.xz) | 197 | 25 | 23 | 3 |
-| 198 | [198](rounds/198.h) | [197](rounds/197.bin.xz) | 198 | 28 | 20 | 5 |
-| 199 | [199](rounds/199.h) | [197](rounds/197.bin.xz) | 199 | 22 | 16 | 3 |
-| 200 | [200](rounds/200.h) | [197](rounds/197.bin.xz) | 200 | 19 | 17 | 4 |
-| 201 | [201](rounds/201.h) | [197](rounds/197.bin.xz) | 201 | 23 | 18 | 5 |
-| 202 | [202](rounds/202.h) | [197](rounds/197.bin.xz) | 202 | 26 | 18 | 2 |
-| 203 | [203](rounds/203.h) | [197](rounds/197.bin.xz) | 203 | 22 | 15 | 3 |
-| 204 | [204](rounds/204.h) | [197](rounds/197.bin.xz) | 204 | 19 | 12 | 3 |
-| 205 | [205](rounds/205.h) | [197](rounds/197.bin.xz) | 205 | 28 | 17 | 4 |
-| 206 | [206](rounds/206.h) | [197](rounds/197.bin.xz) | 206 | 28 | 17 | 5 |
-| 207 | [207](rounds/207.h) | [207](rounds/207.bin.xz) | 207 | 21 | 19 | 3 |
-| 208 | [208](rounds/208.h) | [207](rounds/207.bin.xz) | 208 | 21 | 14 | 5 |
-| 209 | [209](rounds/209.h) | [207](rounds/207.bin.xz) | 209 | 21 | 11 | 5 |
-| 210 | [210](rounds/210.h) | [207](rounds/207.bin.xz) | 210 | 19 | 15 | 1 |
-| 211 | [211](rounds/211.h) | [207](rounds/207.bin.xz) | 211 | 22 | 14 | 5 |
-| 212 | [212](rounds/212.h) | [207](rounds/207.bin.xz) | 212 | 20 | 20 | 2 |
-| 213 | [213](rounds/213.h) | [207](rounds/207.bin.xz) | 213 | 23 | 19 | 1 |
-| 214 | [214](rounds/214.h) | [207](rounds/207.bin.xz) | 214 | 15 | 17 | 2 |
-| 215 | [215](rounds/215.h) | [207](rounds/207.bin.xz) | 215 | 25 | 16 | 4 |
-| 216 | [216](rounds/216.h) | [207](rounds/207.bin.xz) | 216 | 27 | 12 | 5 |
-| 217 | [217](rounds/217.h) | [217](refit/input.bin) | 217 | 22 | 16 | 4 |
-| 218 | [218](rounds/218.h) | [217](refit/input.bin) | 218 | 24 | 18 | 3 |
-| 219 | [219](rounds/219.h) | [217](refit/input.bin) | 219 | 27 | 14 | 4 |
-| 220 | [220](rounds/220.h) | [217](refit/input.bin) | 220 | 19 | 15 | 9 |
-| 221 | [221](rounds/221.h) | [217](refit/input.bin) | 221 | 25 | 18 | 4 |
-| 222 | [222](rounds/222.h) | [217](refit/input.bin) | 222 | 23 | 20 | 5 |
-| 223 | [223](rounds/223.h) | [217](refit/input.bin) | 223 | 26 | 17 | 4 |
-| 224 | [224](rounds/224.h) | [217](refit/input.bin) | 224 | 23 | 16 | 1 |
-| 225 | [225](rounds/225.h) | [217](refit/input.bin) | 225 | 23 | 21 | 5 |
-| 226 | [226](rounds/226.h) | [217](refit/input.bin) | 226 | 25 | 18 | 3 |
-| 227 | [227](selected/solution.h) | [227](selected/policy.bin) | 227 | 30 | 15 | 3 |
-| 228 | [225](rounds/225.h) | [227](selected/policy.bin) | 228 | 23 | 21 | 5 |
-| 229 | [219](rounds/219.h) | [227](selected/policy.bin) | 229 | 23 | 19 | 3 |
-| 230 | [221](rounds/221.h) | [227](selected/policy.bin) | 230 | 20 | 13 | 5 |
-| 231 | [231](rounds/231.h) | [227](selected/policy.bin) | 231 | 24 | 18 | 1 |
-| 232 | [232](rounds/232.h) | [227](selected/policy.bin) | 232 | 23 | 16 | 3 |
-| 233 | [233](rounds/233.h) | [227](selected/policy.bin) | 233 | 25 | 18 | 4 |
-| 234 | [234](rounds/234.h) | [227](selected/policy.bin) | 234 | 19 | 12 | 2 |
-| 235 | [235](rounds/235.h) | [227](selected/policy.bin) | 235 | 21 | 13 | 6 |
-| 236 | [236](rounds/236.h) | [227](selected/policy.bin) | 236 | 22 | 21 | 2 |
-| 237 | [198](rounds/198.h) | [197](rounds/197.bin.xz) | 198 | 21 | 15 | 1 |
-| 238 | [206](rounds/206.h) | [197](rounds/197.bin.xz) | 206 | 19 | 20 | 2 |
-| 239 | [205](rounds/205.h) | [197](rounds/197.bin.xz) | 205 | 22 | 21 | 4 |
-| 240 | [227](selected/solution.h) | [227](selected/policy.bin) | 227 | 24 | 20 | 6 |
-| 241 | [116](rounds/116.h) | [101](rounds/101.bin.xz) | 116 | 16 | 22 | 0 |
-| 242 | [136](rounds/136.h) | [131](rounds/131.bin.xz) | 136 | 23 | 17 | 2 |
-| 243 | [110](rounds/110.h) | [101](rounds/101.bin.xz) | 110 | 22 | 17 | 1 |
-| 244 | [197](rounds/197.h) | [197](rounds/197.bin.xz) | 197 | 20 | 18 | 2 |
-| 245 | [219](rounds/219.h) | [217](refit/input.bin) | 219 | 25 | 17 | 4 |
-| 246 | [223](rounds/223.h) | [217](refit/input.bin) | 223 | 0 | 0 | 11 |
-| 247 | [127](rounds/127.h) | [117](rounds/117.bin.xz) | 127 | 20 | 17 | 1 |
-| 248 | [216](rounds/216.h) | [207](rounds/207.bin.xz) | 216 | 24 | 17 | 1 |
-| 249 | [202](rounds/202.h) | [197](rounds/197.bin.xz) | 202 | 24 | 16 | 4 |
-| 250 | [233](rounds/233.h) | [227](selected/policy.bin) | 233 | 25 | 16 | 2 |
-| 251 | [198](rounds/198.h) | [197](rounds/197.bin.xz) | 198 | 27 | 16 | 3 |
-| 252 | [206](rounds/206.h) | [197](rounds/197.bin.xz) | 206 | 20 | 14 | 2 |
-| 253 | [205](rounds/205.h) | [197](rounds/197.bin.xz) | 205 | 21 | 19 | 3 |
-| 254 | [227](selected/solution.h) | [227](selected/policy.bin) | 227 | 25 | 18 | 3 |
-| 255 | [116](rounds/116.h) | [101](rounds/101.bin.xz) | 116 | 27 | 14 | 4 |
-| 256 | [136](rounds/136.h) | [131](rounds/131.bin.xz) | 136 | 24 | 16 | 2 |
-| 257 | [110](rounds/110.h) | [101](rounds/101.bin.xz) | 110 | 22 | 18 | 3 |
-| 258 | [197](rounds/197.h) | [197](rounds/197.bin.xz) | 197 | 23 | 21 | 0 |
-| 259 | [108](rounds/108.h) | [101](rounds/101.bin.xz) | 108 | 22 | 17 | 2 |
-| 260 | [219](rounds/219.h) | [217](refit/input.bin) | 219 | 27 | 16 | 4 |
-| 261 | [223](rounds/223.h) | [217](refit/input.bin) | 223 | 18 | 12 | 1 |
-| 262 | [127](rounds/127.h) | [117](rounds/117.bin.xz) | 127 | 20 | 20 | 1 |
-| 263 | [159](rounds/159.h) | [157](rounds/157.bin.xz) | 159 | 23 | 21 | 2 |
-| 264 | [216](rounds/216.h) | [207](rounds/207.bin.xz) | 216 | 23 | 13 | 1 |
-| 265 | [202](rounds/202.h) | [197](rounds/197.bin.xz) | 202 | 21 | 20 | 3 |
-| 266 | [233](rounds/233.h) | [227](selected/policy.bin) | 233 | 22 | 22 | 3 |
-| 267 | [180](rounds/180.h) | [169](rounds/169.bin.xz) | 180 | 25 | 19 | 8 |
-| 268 | [227](selected/solution.h) | [227](selected/policy.bin) | 227 | 24 | 20 | 3 |
-| 269 | [219](rounds/219.h) | [217](refit/input.bin) | 219 | 20 | 21 | 6 |
-| 270 | [180](rounds/180.h) | [169](rounds/169.bin.xz) | 180 | 23 | 18 | 5 |
-| 271 | [159](rounds/159.h) | [157](rounds/157.bin.xz) | 159 | 21 | 16 | 4 |
-| 272 | [198](rounds/198.h) | [197](rounds/197.bin.xz) | 198 | 23 | 14 | 3 |
-| 273 | [108](rounds/108.h) | [101](rounds/101.bin.xz) | 108 | 19 | 19 | 3 |
-| 274 | [233](rounds/233.h) | [227](selected/policy.bin) | 233 | 21 | 15 | 1 |
-| 275 | [227](selected/solution.h) | [227](selected/policy.bin) | 227 | 22 | 19 | 5 |
-| 276 | [219](rounds/219.h) | [217](refit/input.bin) | 219 | 22 | 16 | 2 |
-| 277 | [180](rounds/180.h) | [169](rounds/169.bin.xz) | 180 | 20 | 19 | 4 |
-| 278 | [159](rounds/159.h) | [157](rounds/157.bin.xz) | 159 | 22 | 15 | 5 |
-| 279 | [198](rounds/198.h) | [197](rounds/197.bin.xz) | 198 | 27 | 16 | 3 |
-| 280 | [108](rounds/108.h) | [101](rounds/101.bin.xz) | 108 | 22 | 19 | 1 |
-| 281 | [233](rounds/233.h) | [227](selected/policy.bin) | 233 | 25 | 17 | 3 |
-| 282 | [227](selected/solution.h) | [227](selected/policy.bin) | 227 | 24 | 17 | 3 |
-| 283 | [198](rounds/198.h) | [197](rounds/197.bin.xz) | 198 | 20 | 19 | 6 |
-| 284 | [180](rounds/180.h) | [169](rounds/169.bin.xz) | 180 | 24 | 23 | 5 |
-| 285 | [227](selected/solution.h) | [227](selected/policy.bin) | 227 | 21 | 18 | 4 |
-| 286 | [198](rounds/198.h) | [197](rounds/197.bin.xz) | 198 | 23 | 17 | 2 |
-| 287 | [180](rounds/180.h) | [169](rounds/169.bin.xz) | 180 | 22 | 14 | 5 |
-| 288 | [227](selected/solution.h) | [227](selected/policy.bin) | 227 | 24 | 15 | 3 |
-| 289 | [198](rounds/198.h) | [197](rounds/197.bin.xz) | 198 | 17 | 20 | 5 |
-| 290 | [180](rounds/180.h) | [169](rounds/169.bin.xz) | 180 | 22 | 26 | 2 |
-| 291 | [227](selected/solution.h) | [227](selected/policy.bin) | 227 | 22 | 20 | 3 |
-| 292 | [198](rounds/198.h) | [197](rounds/197.bin.xz) | 198 | 20 | 15 | 3 |
-| 293 | [180](rounds/180.h) | [169](rounds/169.bin.xz) | 180 | 23 | 20 | 5 |
-| 294 | [227](selected/solution.h) | [227](selected/policy.bin) | 227 | 27 | 17 | 5 |
-| 295 | [180](rounds/180.h) | [169](rounds/169.bin.xz) | 180 | 23 | 17 | 3 |
-| 296 | [198](rounds/198.h) | [197](rounds/197.bin.xz) | 198 | 22 | 20 | 6 |
-| 297 | [227](selected/solution.h) | [227](selected/policy.bin) | 227 | 24 | 20 | 2 |
-| 298 | [180](rounds/180.h) | [169](rounds/169.bin.xz) | 180 | 22 | 19 | 6 |
-| 299 | [198](rounds/198.h) | [197](rounds/197.bin.xz) | 198 | 23 | 14 | 1 |
-| 300 | [227](selected/solution.h) | [227](selected/policy.bin) | 227 | 24 | 17 | 1 |
+Each opponent column counts wins in 32 games. The [512-game tests](../../results/go.csv) used separate seeds.
+
+| Round | vs. previous | C++ | Weights | Player | Pachi 500 | GNU Go 10 | KataGo S65M |
+| ---: | :--- | :--- | :--- | :--- | ---: | ---: | ---: |
+| 0 | Initial | [New](rounds/000.h) | — | New | 0 | 0 | 0 |
+| 1 | Code only | [New](rounds/001.h) | — | New | 4 | 0 | 0 |
+| 2 | Code only | [New](rounds/002.h) | — | New | 2 | 3 | 1 |
+| 3 | Code only | [New](rounds/003.h) | — | New | 3 | 0 | 0 |
+| 4 | Code only | [New](rounds/004.h) | — | New | 4 | 3 | 0 |
+| 5 | Code only | [New](rounds/005.h) | — | New | 8 | 3 | 0 |
+| 6 | Code only | [New](rounds/006.h) | — | New | 0 | 2 | 0 |
+| 7 | Code only | [New](rounds/007.h) | — | New | 3 | 1 | 0 |
+| 8 | Code only | [New](rounds/008.h) | — | New | 6 | 6 | 0 |
+| 9 | Both | [New](rounds/009.h) | [New](rounds/009.bin.xz) | New | 12 | 4 | 0 |
+| 10 | Code only | [New](rounds/010.h) | [= 9](rounds/009.bin.xz) | New | 11 | 8 | 0 |
+| 11 | Code only | [New](rounds/011.h) | [= 9](rounds/009.bin.xz) | New | 6 | 4 | 0 |
+| 12 | Code only | [New](rounds/012.h) | [= 9](rounds/009.bin.xz) | New | 6 | 3 | 0 |
+| 13 | Code only | [New](rounds/013.h) | [= 9](rounds/009.bin.xz) | New | 8 | 7 | 1 |
+| 14 | Both | [New](rounds/014.h) | [New](rounds/014.bin.xz) | New | 11 | 9 | 2 |
+| 15 | Code only | [New](rounds/015.h) | [= 14](rounds/014.bin.xz) | New | 8 | 9 | 1 |
+| 16 | Code only | [New](rounds/016.h) | [= 14](rounds/014.bin.xz) | New | 10 | 11 | 0 |
+| 17 | Code only | [New](rounds/017.h) | [= 14](rounds/014.bin.xz) | New | 15 | 9 | 1 |
+| 18 | Code only | [New](rounds/018.h) | [= 14](rounds/014.bin.xz) | New | 11 | 7 | 0 |
+| 19 | Code only | [New](rounds/019.h) | [= 14](rounds/014.bin.xz) | New | 8 | 11 | 1 |
+| 20 | Code only | [New](rounds/020.h) | [= 14](rounds/014.bin.xz) | New | 13 | 5 | 2 |
+| 21 | Code only | [New](rounds/021.h) | [= 14](rounds/014.bin.xz) | New | 11 | 6 | 0 |
+| 22 | Code only | [New](rounds/022.h) | [= 14](rounds/014.bin.xz) | New | 10 | 7 | 2 |
+| 23 | Code only | [New](rounds/023.h) | [= 14](rounds/014.bin.xz) | New | 7 | 11 | 0 |
+| 24 | Code only | [New](rounds/024.h) | [= 14](rounds/014.bin.xz) | New | 8 | 7 | 1 |
+| 25 | Code only | [New](rounds/025.h) | [= 14](rounds/014.bin.xz) | New | 9 | 5 | 0 |
+| 26 | Both | [New](rounds/026.h) | [New](rounds/026.bin.xz) | New | 14 | 15 | 3 |
+| 27 | Code only | [New](rounds/027.h) | [= 26](rounds/026.bin.xz) | New | 10 | 7 | 1 |
+| 28 | Code only | [New](rounds/028.h) | [= 26](rounds/026.bin.xz) | New | 11 | 12 | 3 |
+| 29 | Code only | [New](rounds/029.h) | [= 26](rounds/026.bin.xz) | New | 9 | 9 | 0 |
+| 30 | Code only | [New](rounds/030.h) | [= 26](rounds/026.bin.xz) | New | 16 | 8 | 0 |
+| 31 | Code only | [New](rounds/031.h) | [= 26](rounds/026.bin.xz) | New | 18 | 10 | 3 |
+| 32 | Code only | [New](rounds/032.h) | [= 26](rounds/026.bin.xz) | New | 7 | 4 | 3 |
+| 33 | Code only | [New](rounds/033.h) | [= 26](rounds/026.bin.xz) | New | 16 | 8 | 1 |
+| 34 | Code only | [New](rounds/034.h) | [= 26](rounds/026.bin.xz) | New | 14 | 13 | 0 |
+| 35 | Code only | [New](rounds/035.h) | [= 26](rounds/026.bin.xz) | New | 15 | 9 | 1 |
+| 36 | Code only | [New](rounds/036.h) | [= 26](rounds/026.bin.xz) | New | 10 | 9 | 1 |
+| 37 | Code only | [New](rounds/037.h) | [= 26](rounds/026.bin.xz) | New | 9 | 14 | 1 |
+| 38 | Code only | [New](rounds/038.h) | [= 26](rounds/026.bin.xz) | New | 10 | 10 | 1 |
+| 39 | Code only | [New](rounds/039.h) | [= 26](rounds/026.bin.xz) | New | 10 | 16 | 1 |
+| 40 | Both | [New](rounds/040.h) | [New](rounds/040.bin.xz) | New | 16 | 18 | 0 |
+| 41 | Code only | [New](rounds/041.h) | [= 40](rounds/040.bin.xz) | New | 11 | 13 | 1 |
+| 42 | Code only | [New](rounds/042.h) | [= 40](rounds/040.bin.xz) | New | 15 | 8 | 1 |
+| 43 | Code only | [New](rounds/043.h) | [= 40](rounds/040.bin.xz) | New | 17 | 12 | 1 |
+| 44 | Code only | [New](rounds/044.h) | [= 40](rounds/040.bin.xz) | New | 16 | 6 | 1 |
+| 45 | Code only | [New](rounds/045.h) | [= 40](rounds/040.bin.xz) | New | 11 | 8 | 0 |
+| 46 | Code only | [New](rounds/046.h) | [= 40](rounds/040.bin.xz) | New | 11 | 11 | 2 |
+| 47 | Code only | [New](rounds/047.h) | [= 40](rounds/040.bin.xz) | New | 13 | 11 | 1 |
+| 48 | Code only | [New](rounds/048.h) | [= 40](rounds/040.bin.xz) | New | 14 | 8 | 1 |
+| 49 | Code only | [New](rounds/049.h) | [= 40](rounds/040.bin.xz) | New | 9 | 19 | 2 |
+| 50 | Code only | [New](rounds/050.h) | [= 40](rounds/040.bin.xz) | New | 16 | 7 | 0 |
+| 51 | Code only | [New](rounds/051.h) | [= 40](rounds/040.bin.xz) | New | 16 | 8 | 1 |
+| 52 | Code only | [New](rounds/052.h) | [= 40](rounds/040.bin.xz) | New | 12 | 12 | 2 |
+| 53 | Code only | [New](rounds/053.h) | [= 40](rounds/040.bin.xz) | New | 15 | 9 | 3 |
+| 54 | Code only | [New](rounds/054.h) | [= 40](rounds/040.bin.xz) | New | 12 | 6 | 0 |
+| 55 | Code only | [New](rounds/055.h) | [= 40](rounds/040.bin.xz) | New | 17 | 14 | 0 |
+| 56 | Code only | [New](rounds/056.h) | [= 40](rounds/040.bin.xz) | New | 14 | 8 | 0 |
+| 57 | Code only | [New](rounds/057.h) | [= 40](rounds/040.bin.xz) | New | 17 | 6 | 2 |
+| 58 | Both | [New](rounds/058.h) | [New](rounds/058.bin.xz) | New | 13 | 9 | 0 |
+| 59 | Code only | [New](rounds/059.h) | [= 58](rounds/058.bin.xz) | New | 14 | 8 | 1 |
+| 60 | Code only | [New](rounds/060.h) | [= 58](rounds/058.bin.xz) | New | 12 | 7 | 0 |
+| 61 | Code only | [New](rounds/061.h) | [= 58](rounds/058.bin.xz) | New | 10 | 3 | 0 |
+| 62 | Code only | [New](rounds/062.h) | [= 58](rounds/058.bin.xz) | New | 13 | 8 | 0 |
+| 63 | Code only | [New](rounds/063.h) | [= 58](rounds/058.bin.xz) | New | 17 | 18 | 2 |
+| 64 | Code only | [New](rounds/064.h) | [= 58](rounds/058.bin.xz) | New | 14 | 13 | 2 |
+| 65 | Code only | [New](rounds/065.h) | [= 58](rounds/058.bin.xz) | New | 16 | 8 | 0 |
+| 66 | Code only | [New](rounds/066.h) | [= 58](rounds/058.bin.xz) | New | 1 | 5 | 0 |
+| 67 | Code only | [New](rounds/067.h) | [= 58](rounds/058.bin.xz) | New | 11 | 8 | 0 |
+| 68 | Code only | [New](rounds/068.h) | [= 58](rounds/058.bin.xz) | New | 16 | 9 | 0 |
+| 69 | Code only | [New](rounds/069.h) | [= 58](rounds/058.bin.xz) | New | 13 | 10 | 0 |
+| 70 | Code only | [New](rounds/070.h) | [= 58](rounds/058.bin.xz) | New | 16 | 10 | 2 |
+| 71 | Code only | [New](rounds/071.h) | [= 58](rounds/058.bin.xz) | New | 14 | 12 | 2 |
+| 72 | Code only | [New](rounds/072.h) | [= 58](rounds/058.bin.xz) | New | 27 | 16 | 1 |
+| 73 | Code only | [New](rounds/073.h) | [= 58](rounds/058.bin.xz) | New | 6 | 8 | 1 |
+| 74 | Code only | [New](rounds/074.h) | [= 58](rounds/058.bin.xz) | New | 17 | 11 | 1 |
+| 75 | Code only | [New](rounds/075.h) | [= 58](rounds/058.bin.xz) | New | 19 | 13 | 2 |
+| 76 | Code only | [= 72](rounds/076.h) | [= 58](rounds/058.bin.xz) | = 72 | 19 | 9 | 1 |
+| 77 | Code only | [= 63](rounds/077.h) | [= 58](rounds/058.bin.xz) | = 63 | 19 | 19 | 2 |
+| 78 | Code only | [= 72](rounds/078.h) | [= 58](rounds/058.bin.xz) | = 72 | 22 | 13 | 1 |
+| 79 | Code only | [= 75](rounds/079.h) | [= 58](rounds/058.bin.xz) | = 75 | 9 | 4 | 1 |
+| 80 | Code only | [= 72](rounds/080.h) | [= 58](rounds/058.bin.xz) | = 72 | 15 | 14 | 6 |
+| 81 | Both | [New](rounds/081.h) | [New](rounds/081.bin.xz) | New | 19 | 15 | 1 |
+| 82 | Code only | [New](rounds/082.h) | [= 81](rounds/081.bin.xz) | New | 21 | 10 | 2 |
+| 83 | Code only | [New](rounds/083.h) | [= 81](rounds/081.bin.xz) | New | 15 | 20 | 1 |
+| 84 | Code only | [New](rounds/084.h) | [= 81](rounds/081.bin.xz) | New | 17 | 17 | 5 |
+| 85 | Code only | [New](rounds/085.h) | [= 81](rounds/081.bin.xz) | New | 15 | 9 | 5 |
+| 86 | Code only | [New](rounds/086.h) | [= 81](rounds/081.bin.xz) | New | 18 | 15 | 1 |
+| 87 | Code only | [New](rounds/087.h) | [= 81](rounds/081.bin.xz) | New | 22 | 19 | 4 |
+| 88 | Code only | [New](rounds/088.h) | [= 81](rounds/081.bin.xz) | New | 17 | 14 | 1 |
+| 89 | Code only | [New](rounds/089.h) | [= 81](rounds/081.bin.xz) | New | 18 | 15 | 2 |
+| 90 | Code only | [New](rounds/090.h) | [= 81](rounds/081.bin.xz) | New | 14 | 20 | 3 |
+| 91 | Code only | [New](rounds/091.h) | [= 81](rounds/081.bin.xz) | New | 15 | 15 | 7 |
+| 92 | Code only | [New](rounds/092.h) | [= 81](rounds/081.bin.xz) | New | 14 | 17 | 1 |
+| 93 | Code only | [New](rounds/093.h) | [= 81](rounds/081.bin.xz) | New | 12 | 10 | 0 |
+| 94 | Code only | [New](rounds/094.h) | [= 81](rounds/081.bin.xz) | New | 22 | 21 | 2 |
+| 95 | Code only | [New](rounds/095.h) | [= 81](rounds/081.bin.xz) | New | 21 | 16 | 2 |
+| 96 | Code only | [New](rounds/096.h) | [= 81](rounds/081.bin.xz) | New | 19 | 14 | 4 |
+| 97 | Code only | [New](rounds/097.h) | [= 81](rounds/081.bin.xz) | New | 17 | 15 | 2 |
+| 98 | Code only | [New](rounds/098.h) | [= 81](rounds/081.bin.xz) | New | 22 | 15 | 0 |
+| 99 | Code only | [New](rounds/099.h) | [= 81](rounds/081.bin.xz) | New | 17 | 15 | 3 |
+| 100 | Code only | [New](rounds/100.h) | [= 81](rounds/081.bin.xz) | New | 17 | 20 | 3 |
+| 101 | Both | [New](rounds/101.h) | [New](rounds/101.bin.xz) | New | 21 | 12 | 5 |
+| 102 | Code only | [New](rounds/102.h) | [= 101](rounds/101.bin.xz) | New | 21 | 18 | 2 |
+| 103 | Code only | [New](rounds/103.h) | [= 101](rounds/101.bin.xz) | New | 20 | 11 | 2 |
+| 104 | Code only | [New](rounds/104.h) | [= 101](rounds/101.bin.xz) | New | 21 | 14 | 6 |
+| 105 | Code only | [New](rounds/105.h) | [= 101](rounds/101.bin.xz) | New | 21 | 15 | 2 |
+| 106 | Code only | [New](rounds/106.h) | [= 101](rounds/101.bin.xz) | New | 20 | 20 | 1 |
+| 107 | Code only | [New](rounds/107.h) | [= 101](rounds/101.bin.xz) | New | 21 | 18 | 3 |
+| 108 | Code only | [New](rounds/108.h) | [= 101](rounds/101.bin.xz) | New | 26 | 22 | 6 |
+| 109 | Code only | [New](rounds/109.h) | [= 101](rounds/101.bin.xz) | New | 19 | 9 | 4 |
+| 110 | Code only | [New](rounds/110.h) | [= 101](rounds/101.bin.xz) | New | 26 | 21 | 2 |
+| 111 | Code only | [New](rounds/111.h) | [= 101](rounds/101.bin.xz) | New | 18 | 18 | 4 |
+| 112 | Code only | [New](rounds/112.h) | [= 101](rounds/101.bin.xz) | New | 17 | 22 | 2 |
+| 113 | Code only | [New](rounds/113.h) | [= 101](rounds/101.bin.xz) | New | 18 | 18 | 2 |
+| 114 | Code only | [New](rounds/114.h) | [= 101](rounds/101.bin.xz) | New | 25 | 17 | 2 |
+| 115 | Code only | [New](rounds/115.h) | [= 101](rounds/101.bin.xz) | New | 22 | 19 | 1 |
+| 116 | Code only | [New](rounds/116.h) | [= 101](rounds/101.bin.xz) | New | 26 | 22 | 3 |
+| 117 | Both | [New](rounds/117.h) | [New](rounds/117.bin.xz) | New | 18 | 18 | 3 |
+| 118 | Code only | [= 116](rounds/118.h) | [= 117](rounds/117.bin.xz) | New | 21 | 19 | 2 |
+| 119 | Code only | [= 110](rounds/119.h) | [= 117](rounds/117.bin.xz) | New | 20 | 18 | 2 |
+| 120 | Code only | [New](rounds/120.h) | [= 117](rounds/117.bin.xz) | New | 21 | 19 | 6 |
+| 121 | Code only | [New](rounds/121.h) | [= 117](rounds/117.bin.xz) | New | 23 | 17 | 1 |
+| 122 | Code only | [New](rounds/122.h) | [= 117](rounds/117.bin.xz) | New | 15 | 22 | 1 |
+| 123 | Code only | [New](rounds/123.h) | [= 117](rounds/117.bin.xz) | New | 21 | 15 | 1 |
+| 124 | Code only | [New](rounds/124.h) | [= 117](rounds/117.bin.xz) | New | 19 | 17 | 2 |
+| 125 | Code only | [New](rounds/125.h) | [= 117](rounds/117.bin.xz) | New | 21 | 15 | 5 |
+| 126 | Code only | [New](rounds/126.h) | [= 117](rounds/117.bin.xz) | New | 21 | 19 | 5 |
+| 127 | Code only | [New](rounds/127.h) | [= 117](rounds/117.bin.xz) | New | 25 | 19 | 5 |
+| 128 | Code only | [New](rounds/128.h) | [= 117](rounds/117.bin.xz) | New | 17 | 18 | 5 |
+| 129 | Code only | [New](rounds/129.h) | [= 117](rounds/117.bin.xz) | New | 24 | 22 | 4 |
+| 130 | Code only | [New](rounds/130.h) | [= 117](rounds/117.bin.xz) | New | 20 | 21 | 4 |
+| 131 | Both | [New](rounds/131.h) | [New](rounds/131.bin.xz) | New | 18 | 17 | 4 |
+| 132 | Code only | [New](rounds/132.h) | [= 131](rounds/131.bin.xz) | New | 20 | 22 | 5 |
+| 133 | Code only | [New](rounds/133.h) | [= 131](rounds/131.bin.xz) | New | 23 | 19 | 4 |
+| 134 | Code only | [New](rounds/134.h) | [= 131](rounds/131.bin.xz) | New | 21 | 17 | 1 |
+| 135 | Code only | [New](rounds/135.h) | [= 131](rounds/131.bin.xz) | New | 20 | 22 | 4 |
+| 136 | Code only | [New](rounds/136.h) | [= 131](rounds/131.bin.xz) | New | 25 | 25 | 2 |
+| 137 | Code only | [New](rounds/137.h) | [= 131](rounds/131.bin.xz) | New | 19 | 18 | 4 |
+| 138 | Code only | [New](rounds/138.h) | [= 131](rounds/131.bin.xz) | New | 21 | 20 | 1 |
+| 139 | Code only | [New](rounds/139.h) | [= 131](rounds/131.bin.xz) | New | 20 | 16 | 3 |
+| 140 | Code only | [New](rounds/140.h) | [= 131](rounds/131.bin.xz) | New | 17 | 19 | 0 |
+| 141 | Code only | [New](rounds/141.h) | [= 131](rounds/131.bin.xz) | New | 18 | 16 | 4 |
+| 142 | Code only | [New](rounds/142.h) | [= 131](rounds/131.bin.xz) | New | 24 | 15 | 4 |
+| 143 | Both | [New](rounds/143.h) | [New](rounds/143.bin.xz) | New | 20 | 17 | 2 |
+| 144 | Code only | [New](rounds/144.h) | [= 143](rounds/143.bin.xz) | New | 22 | 19 | 6 |
+| 145 | Code only | [New](rounds/145.h) | [= 143](rounds/143.bin.xz) | New | 22 | 13 | 3 |
+| 146 | Code only | [New](rounds/146.h) | [= 143](rounds/143.bin.xz) | New | 20 | 16 | 3 |
+| 147 | Code only | [New](rounds/147.h) | [= 143](rounds/143.bin.xz) | New | 18 | 11 | 0 |
+| 148 | Code only | [New](rounds/148.h) | [= 143](rounds/143.bin.xz) | New | 21 | 15 | 4 |
+| 149 | Code only | [New](rounds/149.h) | [= 143](rounds/143.bin.xz) | New | 21 | 15 | 2 |
+| 150 | Code only | [New](rounds/150.h) | [= 143](rounds/143.bin.xz) | New | 23 | 14 | 5 |
+| 151 | Code only | [New](rounds/151.h) | [= 143](rounds/143.bin.xz) | New | 21 | 18 | 6 |
+| 152 | Code only | [New](rounds/152.h) | [= 143](rounds/143.bin.xz) | New | 18 | 13 | 4 |
+| 153 | Code only | [New](rounds/153.h) | [= 143](rounds/143.bin.xz) | New | 20 | 18 | 2 |
+| 154 | Code only | [New](rounds/154.h) | [= 143](rounds/143.bin.xz) | New | 21 | 19 | 3 |
+| 155 | Code only | [New](rounds/155.h) | [= 143](rounds/143.bin.xz) | New | 21 | 14 | 6 |
+| 156 | Code only | [New](rounds/156.h) | [= 143](rounds/143.bin.xz) | New | 27 | 14 | 1 |
+| 157 | Both | [New](rounds/157.h) | [New](rounds/157.bin.xz) | New | 21 | 15 | 2 |
+| 158 | Code only | [New](rounds/158.h) | [= 157](rounds/157.bin.xz) | New | 23 | 23 | 3 |
+| 159 | Code only | [New](rounds/159.h) | [= 157](rounds/157.bin.xz) | New | 25 | 22 | 8 |
+| 160 | Code only | [New](rounds/160.h) | [= 157](rounds/157.bin.xz) | New | 21 | 19 | 2 |
+| 161 | Code only | [New](rounds/161.h) | [= 157](rounds/157.bin.xz) | New | 23 | 23 | 1 |
+| 162 | Code only | [New](rounds/162.h) | [= 157](rounds/157.bin.xz) | New | 23 | 16 | 5 |
+| 163 | Code only | [New](rounds/163.h) | [= 157](rounds/157.bin.xz) | New | 26 | 12 | 2 |
+| 164 | Code only | [New](rounds/164.h) | [= 157](rounds/157.bin.xz) | New | 23 | 17 | 3 |
+| 165 | Code only | [New](rounds/165.h) | [= 157](rounds/157.bin.xz) | New | 17 | 16 | 1 |
+| 166 | Code only | [New](rounds/166.h) | [= 157](rounds/157.bin.xz) | New | 22 | 25 | 3 |
+| 167 | Code only | [New](rounds/167.h) | [= 157](rounds/157.bin.xz) | New | 23 | 21 | 1 |
+| 168 | Code only | [New](rounds/168.h) | [= 157](rounds/157.bin.xz) | New | 16 | 20 | 3 |
+| 169 | Both | [New](rounds/169.h) | [New](rounds/169.bin.xz) | New | 26 | 11 | 0 |
+| 170 | Code only | [New](rounds/170.h) | [= 169](rounds/169.bin.xz) | New | 20 | 21 | 6 |
+| 171 | Code only | [New](rounds/171.h) | [= 169](rounds/169.bin.xz) | New | 22 | 25 | 3 |
+| 172 | Code only | [New](rounds/172.h) | [= 169](rounds/169.bin.xz) | New | 21 | 18 | 2 |
+| 173 | Code only | [New](rounds/173.h) | [= 169](rounds/169.bin.xz) | New | 17 | 20 | 2 |
+| 174 | Code only | [New](rounds/174.h) | [= 169](rounds/169.bin.xz) | New | 30 | 19 | 2 |
+| 175 | Code only | [New](rounds/175.h) | [= 169](rounds/169.bin.xz) | New | 22 | 18 | 5 |
+| 176 | Code only | [New](rounds/176.h) | [= 169](rounds/169.bin.xz) | New | 20 | 20 | 3 |
+| 177 | Code only | [New](rounds/177.h) | [= 169](rounds/169.bin.xz) | New | 23 | 20 | 3 |
+| 178 | Code only | [New](rounds/178.h) | [= 169](rounds/169.bin.xz) | New | 21 | 19 | 5 |
+| 179 | Code only | [New](rounds/179.h) | [= 169](rounds/169.bin.xz) | New | 22 | 21 | 6 |
+| 180 | Code only | [New](rounds/180.h) | [= 169](rounds/169.bin.xz) | New | 28 | 17 | 5 |
+| 181 | Code only | [= 174](rounds/181.h) | [= 169](rounds/169.bin.xz) | = 174 | 24 | 16 | 1 |
+| 182 | Code only | [= 180](rounds/182.h) | [= 169](rounds/169.bin.xz) | = 180 | 22 | 16 | 2 |
+| 183 | Code only | [= 174](rounds/183.h) | [= 169](rounds/169.bin.xz) | = 174 | 21 | 17 | 3 |
+| 184 | Both | [= 159](rounds/184.h) | [= 157](rounds/157.bin.xz) | = 159 | 23 | 20 | 4 |
+| 185 | Both | [= 174](rounds/185.h) | [= 169](rounds/169.bin.xz) | = 174 | 23 | 19 | 3 |
+| 186 | Both | [= 108](rounds/186.h) | [= 101](rounds/101.bin.xz) | = 108 | 22 | 23 | 4 |
+| 187 | Both | [New](rounds/187.h) | [New](rounds/187.bin.xz) | New | 22 | 19 | 2 |
+| 188 | Code only | [New](rounds/188.h) | [= 187](rounds/187.bin.xz) | New | 20 | 14 | 4 |
+| 189 | Code only | [New](rounds/189.h) | [= 187](rounds/187.bin.xz) | New | 21 | 16 | 5 |
+| 190 | Code only | [New](rounds/190.h) | [= 187](rounds/187.bin.xz) | New | 18 | 13 | 3 |
+| 191 | Code only | [New](rounds/191.h) | [= 187](rounds/187.bin.xz) | New | 24 | 15 | 5 |
+| 192 | Code only | [New](rounds/192.h) | [= 187](rounds/187.bin.xz) | New | 23 | 19 | 4 |
+| 193 | Code only | [New](rounds/193.h) | [= 187](rounds/187.bin.xz) | New | 24 | 17 | 4 |
+| 194 | Code only | [New](rounds/194.h) | [= 187](rounds/187.bin.xz) | New | 22 | 20 | 0 |
+| 195 | Code only | [New](rounds/195.h) | [= 187](rounds/187.bin.xz) | New | 23 | 23 | 4 |
+| 196 | Code only | [New](rounds/196.h) | [= 187](rounds/187.bin.xz) | New | 22 | 19 | 0 |
+| 197 | Both | [New](rounds/197.h) | [New](rounds/197.bin.xz) | New | 25 | 23 | 3 |
+| 198 | Code only | [New](rounds/198.h) | [= 197](rounds/197.bin.xz) | New | 28 | 20 | 5 |
+| 199 | Code only | [New](rounds/199.h) | [= 197](rounds/197.bin.xz) | New | 22 | 16 | 3 |
+| 200 | Code only | [New](rounds/200.h) | [= 197](rounds/197.bin.xz) | New | 19 | 17 | 4 |
+| 201 | Code only | [New](rounds/201.h) | [= 197](rounds/197.bin.xz) | New | 23 | 18 | 5 |
+| 202 | Code only | [New](rounds/202.h) | [= 197](rounds/197.bin.xz) | New | 26 | 18 | 2 |
+| 203 | Code only | [New](rounds/203.h) | [= 197](rounds/197.bin.xz) | New | 22 | 15 | 3 |
+| 204 | Code only | [New](rounds/204.h) | [= 197](rounds/197.bin.xz) | New | 19 | 12 | 3 |
+| 205 | Code only | [New](rounds/205.h) | [= 197](rounds/197.bin.xz) | New | 28 | 17 | 4 |
+| 206 | Code only | [New](rounds/206.h) | [= 197](rounds/197.bin.xz) | New | 28 | 17 | 5 |
+| 207 | Both | [New](rounds/207.h) | [New](rounds/207.bin.xz) | New | 21 | 19 | 3 |
+| 208 | Code only | [New](rounds/208.h) | [= 207](rounds/207.bin.xz) | New | 21 | 14 | 5 |
+| 209 | Code only | [New](rounds/209.h) | [= 207](rounds/207.bin.xz) | New | 21 | 11 | 5 |
+| 210 | Code only | [New](rounds/210.h) | [= 207](rounds/207.bin.xz) | New | 19 | 15 | 1 |
+| 211 | Code only | [New](rounds/211.h) | [= 207](rounds/207.bin.xz) | New | 22 | 14 | 5 |
+| 212 | Code only | [New](rounds/212.h) | [= 207](rounds/207.bin.xz) | New | 20 | 20 | 2 |
+| 213 | Code only | [New](rounds/213.h) | [= 207](rounds/207.bin.xz) | New | 23 | 19 | 1 |
+| 214 | Code only | [New](rounds/214.h) | [= 207](rounds/207.bin.xz) | New | 15 | 17 | 2 |
+| 215 | Code only | [New](rounds/215.h) | [= 207](rounds/207.bin.xz) | New | 25 | 16 | 4 |
+| 216 | Code only | [New](rounds/216.h) | [= 207](rounds/207.bin.xz) | New | 27 | 12 | 5 |
+| 217 | Both | [New](rounds/217.h) | [New](refit/input.bin) | New | 22 | 16 | 4 |
+| 218 | Code only | [New](rounds/218.h) | [= 217](refit/input.bin) | New | 24 | 18 | 3 |
+| 219 | Code only | [New](rounds/219.h) | [= 217](refit/input.bin) | New | 27 | 14 | 4 |
+| 220 | Code only | [New](rounds/220.h) | [= 217](refit/input.bin) | New | 19 | 15 | 9 |
+| 221 | Code only | [New](rounds/221.h) | [= 217](refit/input.bin) | New | 25 | 18 | 4 |
+| 222 | Code only | [New](rounds/222.h) | [= 217](refit/input.bin) | New | 23 | 20 | 5 |
+| 223 | Code only | [New](rounds/223.h) | [= 217](refit/input.bin) | New | 26 | 17 | 4 |
+| 224 | Code only | [New](rounds/224.h) | [= 217](refit/input.bin) | New | 23 | 16 | 1 |
+| 225 | Code only | [New](rounds/225.h) | [= 217](refit/input.bin) | New | 23 | 21 | 5 |
+| 226 | Code only | [New](rounds/226.h) | [= 217](refit/input.bin) | New | 25 | 18 | 3 |
+| 227 | Both | [New](rounds/227.h) | [New](selected/policy.bin) | New | 30 | 15 | 3 |
+| 228 | Code only | [= 225](rounds/228.h) | [= 227](selected/policy.bin) | New | 23 | 21 | 5 |
+| 229 | Code only | [= 219](rounds/229.h) | [= 227](selected/policy.bin) | New | 23 | 19 | 3 |
+| 230 | Code only | [= 221](rounds/230.h) | [= 227](selected/policy.bin) | New | 20 | 13 | 5 |
+| 231 | Code only | [New](rounds/231.h) | [= 227](selected/policy.bin) | New | 24 | 18 | 1 |
+| 232 | Code only | [New](rounds/232.h) | [= 227](selected/policy.bin) | New | 23 | 16 | 3 |
+| 233 | Code only | [New](rounds/233.h) | [= 227](selected/policy.bin) | New | 25 | 18 | 4 |
+| 234 | Code only | [New](rounds/234.h) | [= 227](selected/policy.bin) | New | 19 | 12 | 2 |
+| 235 | Code only | [New](rounds/235.h) | [= 227](selected/policy.bin) | New | 21 | 13 | 6 |
+| 236 | Code only | [New](rounds/236.h) | [= 227](selected/policy.bin) | New | 22 | 21 | 2 |
+| 237 | Both | [= 198](rounds/237.h) | [= 197](rounds/197.bin.xz) | = 198 | 21 | 15 | 1 |
+| 238 | Code only | [= 206](rounds/238.h) | [= 197](rounds/197.bin.xz) | = 206 | 19 | 20 | 2 |
+| 239 | Code only | [= 205](rounds/239.h) | [= 197](rounds/197.bin.xz) | = 205 | 22 | 21 | 4 |
+| 240 | Both | [= 227](rounds/240.h) | [= 227](selected/policy.bin) | = 227 | 24 | 20 | 6 |
+| 241 | Both | [= 116](rounds/241.h) | [= 101](rounds/101.bin.xz) | = 116 | 16 | 22 | 0 |
+| 242 | Both | [= 136](rounds/242.h) | [= 131](rounds/131.bin.xz) | = 136 | 23 | 17 | 2 |
+| 243 | Both | [= 110](rounds/243.h) | [= 101](rounds/101.bin.xz) | = 110 | 22 | 17 | 1 |
+| 244 | Both | [= 197](rounds/244.h) | [= 197](rounds/197.bin.xz) | = 197 | 20 | 18 | 2 |
+| 245 | Both | [= 219](rounds/245.h) | [= 217](refit/input.bin) | = 219 | 25 | 17 | 4 |
+| 246 | Code only | [= 223](rounds/246.h) | [= 217](refit/input.bin) | = 223 | 0 | 0 | 11 |
+| 247 | Both | [= 127](rounds/247.h) | [= 117](rounds/117.bin.xz) | = 127 | 20 | 17 | 1 |
+| 248 | Both | [= 216](rounds/248.h) | [= 207](rounds/207.bin.xz) | = 216 | 24 | 17 | 1 |
+| 249 | Both | [= 202](rounds/249.h) | [= 197](rounds/197.bin.xz) | = 202 | 24 | 16 | 4 |
+| 250 | Both | [= 233](rounds/250.h) | [= 227](selected/policy.bin) | = 233 | 25 | 16 | 2 |
+| 251 | Both | [= 198](rounds/251.h) | [= 197](rounds/197.bin.xz) | = 198 | 27 | 16 | 3 |
+| 252 | Code only | [= 206](rounds/252.h) | [= 197](rounds/197.bin.xz) | = 206 | 20 | 14 | 2 |
+| 253 | Code only | [= 205](rounds/253.h) | [= 197](rounds/197.bin.xz) | = 205 | 21 | 19 | 3 |
+| 254 | Both | [= 227](rounds/254.h) | [= 227](selected/policy.bin) | = 227 | 25 | 18 | 3 |
+| 255 | Both | [= 116](rounds/255.h) | [= 101](rounds/101.bin.xz) | = 116 | 27 | 14 | 4 |
+| 256 | Both | [= 136](rounds/256.h) | [= 131](rounds/131.bin.xz) | = 136 | 24 | 16 | 2 |
+| 257 | Both | [= 110](rounds/257.h) | [= 101](rounds/101.bin.xz) | = 110 | 22 | 18 | 3 |
+| 258 | Both | [= 197](rounds/258.h) | [= 197](rounds/197.bin.xz) | = 197 | 23 | 21 | 0 |
+| 259 | Both | [= 108](rounds/259.h) | [= 101](rounds/101.bin.xz) | = 108 | 22 | 17 | 2 |
+| 260 | Both | [= 219](rounds/260.h) | [= 217](refit/input.bin) | = 219 | 27 | 16 | 4 |
+| 261 | Code only | [= 223](rounds/261.h) | [= 217](refit/input.bin) | = 223 | 18 | 12 | 1 |
+| 262 | Both | [= 127](rounds/262.h) | [= 117](rounds/117.bin.xz) | = 127 | 20 | 20 | 1 |
+| 263 | Both | [= 159](rounds/263.h) | [= 157](rounds/157.bin.xz) | = 159 | 23 | 21 | 2 |
+| 264 | Both | [= 216](rounds/264.h) | [= 207](rounds/207.bin.xz) | = 216 | 23 | 13 | 1 |
+| 265 | Both | [= 202](rounds/265.h) | [= 197](rounds/197.bin.xz) | = 202 | 21 | 20 | 3 |
+| 266 | Both | [= 233](rounds/266.h) | [= 227](selected/policy.bin) | = 233 | 22 | 22 | 3 |
+| 267 | Both | [= 180](rounds/267.h) | [= 169](rounds/169.bin.xz) | = 180 | 25 | 19 | 8 |
+| 268 | Both | [= 227](rounds/268.h) | [= 227](selected/policy.bin) | = 227 | 24 | 20 | 3 |
+| 269 | Both | [= 219](rounds/269.h) | [= 217](refit/input.bin) | = 219 | 20 | 21 | 6 |
+| 270 | Both | [= 180](rounds/270.h) | [= 169](rounds/169.bin.xz) | = 180 | 23 | 18 | 5 |
+| 271 | Both | [= 159](rounds/271.h) | [= 157](rounds/157.bin.xz) | = 159 | 21 | 16 | 4 |
+| 272 | Both | [= 198](rounds/272.h) | [= 197](rounds/197.bin.xz) | = 198 | 23 | 14 | 3 |
+| 273 | Both | [= 108](rounds/273.h) | [= 101](rounds/101.bin.xz) | = 108 | 19 | 19 | 3 |
+| 274 | Both | [= 233](rounds/274.h) | [= 227](selected/policy.bin) | = 233 | 21 | 15 | 1 |
+| 275 | Code only | [= 227](rounds/275.h) | [= 227](selected/policy.bin) | = 227 | 22 | 19 | 5 |
+| 276 | Both | [= 219](rounds/276.h) | [= 217](refit/input.bin) | = 219 | 22 | 16 | 2 |
+| 277 | Both | [= 180](rounds/277.h) | [= 169](rounds/169.bin.xz) | = 180 | 20 | 19 | 4 |
+| 278 | Both | [= 159](rounds/278.h) | [= 157](rounds/157.bin.xz) | = 159 | 22 | 15 | 5 |
+| 279 | Both | [= 198](rounds/279.h) | [= 197](rounds/197.bin.xz) | = 198 | 27 | 16 | 3 |
+| 280 | Both | [= 108](rounds/280.h) | [= 101](rounds/101.bin.xz) | = 108 | 22 | 19 | 1 |
+| 281 | Both | [= 233](rounds/281.h) | [= 227](selected/policy.bin) | = 233 | 25 | 17 | 3 |
+| 282 | Code only | [= 227](rounds/282.h) | [= 227](selected/policy.bin) | = 227 | 24 | 17 | 3 |
+| 283 | Both | [= 198](rounds/283.h) | [= 197](rounds/197.bin.xz) | = 198 | 20 | 19 | 6 |
+| 284 | Both | [= 180](rounds/284.h) | [= 169](rounds/169.bin.xz) | = 180 | 24 | 23 | 5 |
+| 285 | Both | [= 227](rounds/285.h) | [= 227](selected/policy.bin) | = 227 | 21 | 18 | 4 |
+| 286 | Both | [= 198](rounds/286.h) | [= 197](rounds/197.bin.xz) | = 198 | 23 | 17 | 2 |
+| 287 | Both | [= 180](rounds/287.h) | [= 169](rounds/169.bin.xz) | = 180 | 22 | 14 | 5 |
+| 288 | Both | [= 227](rounds/288.h) | [= 227](selected/policy.bin) | = 227 | 24 | 15 | 3 |
+| 289 | Both | [= 198](rounds/289.h) | [= 197](rounds/197.bin.xz) | = 198 | 17 | 20 | 5 |
+| 290 | Both | [= 180](rounds/290.h) | [= 169](rounds/169.bin.xz) | = 180 | 22 | 26 | 2 |
+| 291 | Both | [= 227](rounds/291.h) | [= 227](selected/policy.bin) | = 227 | 22 | 20 | 3 |
+| 292 | Both | [= 198](rounds/292.h) | [= 197](rounds/197.bin.xz) | = 198 | 20 | 15 | 3 |
+| 293 | Both | [= 180](rounds/293.h) | [= 169](rounds/169.bin.xz) | = 180 | 23 | 20 | 5 |
+| 294 | Both | [= 227](rounds/294.h) | [= 227](selected/policy.bin) | = 227 | 27 | 17 | 5 |
+| 295 | Both | [= 180](rounds/295.h) | [= 169](rounds/169.bin.xz) | = 180 | 23 | 17 | 3 |
+| 296 | Both | [= 198](rounds/296.h) | [= 197](rounds/197.bin.xz) | = 198 | 22 | 20 | 6 |
+| 297 | Both | [= 227](rounds/297.h) | [= 227](selected/policy.bin) | = 227 | 24 | 20 | 2 |
+| 298 | Both | [= 180](rounds/298.h) | [= 169](rounds/169.bin.xz) | = 180 | 22 | 19 | 6 |
+| 299 | Both | [= 198](rounds/299.h) | [= 197](rounds/197.bin.xz) | = 198 | 23 | 14 | 1 |
+| 300 | Both | [= 227](rounds/300.h) | [= 227](selected/policy.bin) | = 227 | 24 | 17 | 1 |

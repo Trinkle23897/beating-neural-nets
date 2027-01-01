@@ -53,7 +53,17 @@ def main():
             parser.error("Use --diff with a round from 1 to 300 and no player flags")
         prev = rows[args.round - 1]
         before = read_artifact(base / prev["source"], prev["source_sha256"])
-        print(f"Weights: {prev['weights'] or 'none'} -> {row['weights'] or 'none'}")
+        first = int(row["first_seen"])
+        if first == args.round:
+            print("First appearance of this player")
+        else:
+            print(f"Same code and weights as round {first}")
+        if prev["weights_sha256"] == row["weights_sha256"]:
+            print(
+                "Weights unchanged" if row["weights"] else "No weights in either round"
+            )
+        else:
+            print(f"Weights: {prev['weights'] or 'none'} -> {row['weights'] or 'none'}")
         if source == before:
             print("Source unchanged")
         else:
