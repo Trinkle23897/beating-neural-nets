@@ -174,7 +174,22 @@ python3 imagenet/prepare.py 6.3 train run63/data --development
 
 ### 推理和计时
 
-准备支持 CUDA 的 PyTorch、Triton、NumPy、Pillow。参考版本为 Python 3.12、CUDA 13、PyTorch 2.11、NumPy 2.3.5、Pillow 12。NN 对照另外需要匹配的 TorchVision。把一张照片放在 `photo.jpg`，或把官方验证图放在 `val/` 下，保留 JPEG 文件名和原始字节。
+安装 PyTorch、NumPy 和 Pillow。AlexNet 和 ResNet-18 另需匹配的 TorchVision。准备一张照片，或把官方验证集的 50,000 张 JPEG 放在 `val/` 下，保留文件名和原始字节。
+
+6.3 的启发式分类器默认使用 `--device auto`，按 **CUDA GPU → Apple GPU（MPS）→ CPU** 的顺序选择可用设备，并把所选设备打印到标准错误流。也可用 `--device cuda`、`mps` 或 `cpu` 指定设备。指定的设备不可用时会报错退出。图片仍在 CPU 上解码。
+
+6.2、AlexNet 和 ResNet-18 仍需 CUDA。6.2 另需 Triton。
+
+~~~sh
+git lfs pull -I imagenet/6.3/model/data.pt
+python3 imagenet/evaluate.py 6.3 figures/pen-spin.jpg
+python3 imagenet/evaluate.py 6.3 photo.jpg --device mps
+python3 imagenet/evaluate.py 6.3 photo.jpg --device cpu
+~~~
+
+想在 Mac 上从零写一个新分类器，可以用自己的 ImageNet 训练图挑几个类别，试试[小规模编程提示](prompts/imagenet/6.3/mac.md)。练习保留原始类别编号，单独划分开发集。`--weights` 会执行提交目录里的 Python 代码，请只加载可信的目录。直接运行上面的成品无需提示或重训。
+
+原实验环境为 Python 3.12、CUDA 13、PyTorch 2.11、NumPy 2.3.5 和 Pillow 12。在其他设备上，6.3 的两处矩阵乘法会把已舍入的半精度输入转成 FP32 再计算。不同设备的排序和耗时可能有差异。要使用原实验的 CUDA 路径，加上 `--device cuda`。
 
 ~~~sh
 python3 imagenet/evaluate.py 6.3 photo.jpg

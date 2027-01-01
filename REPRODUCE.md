@@ -174,7 +174,22 @@ Both full fits used all 1,281,167 training images and seed 0. During development
 
 ### Inference and timing
 
-Use CUDA-enabled PyTorch, Triton, NumPy and Pillow. Reference versions include Python 3.12, CUDA 13, PyTorch 2.11, NumPy 2.3.5 and Pillow 12. Install matching TorchVision for the neural baselines. Supply one photo or put the 50,000 original validation JPEGs under `val/`, preserving filenames and bytes.
+Use PyTorch, NumPy and Pillow. Add matching TorchVision for AlexNet and ResNet-18. Supply one photo or put the 50,000 original validation JPEGs under `val/`, preserving filenames and bytes.
+
+For the 6.3 heuristic classifier, `--device auto` (the default) tries **CUDA GPU → Apple GPU (MPS) → CPU** in that order. The script prints the selected device to stderr. Use `--device cuda`, `mps` or `cpu` to require a specific device. An unavailable explicit choice stops the run. Decoding still happens on CPU.
+
+6.2, AlexNet and ResNet-18 still require CUDA. 6.2 also needs Triton.
+
+~~~sh
+git lfs pull -I imagenet/6.3/model/data.pt
+python3 imagenet/evaluate.py 6.3 figures/pen-spin.jpg
+python3 imagenet/evaluate.py 6.3 photo.jpg --device mps
+python3 imagenet/evaluate.py 6.3 photo.jpg --device cpu
+~~~
+
+To try writing a new heuristic classifier on a Mac, use the optional [small-scale coding prompt](prompts/imagenet/6.3/mac.md) with a few classes from your own ImageNet training data. It keeps the original class IDs and uses a local development split. Only load trusted submission directories with `--weights` as this executes their Python code. The released model above needs no prompt or refit.
+
+The published CUDA runs used Python 3.12, CUDA 13, PyTorch 2.11, NumPy 2.3.5 and Pillow 12. On other devices, 6.3 casts the rounded half-precision inputs to FP32 for two matrix products. Rankings and timing may vary across devices. To request the original CUDA path, add `--device cuda`.
 
 ~~~sh
 python3 imagenet/evaluate.py 6.3 photo.jpg
