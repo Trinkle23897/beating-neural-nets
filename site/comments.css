@@ -16,6 +16,8 @@
 .comment-info a:first-child, .comments .comment-title { color: var(--ink); font-weight: 650 }
 .comment-title { display: block; margin-top: .2rem; font-size: 1.05rem }
 .comment-body { margin-top: .4rem }
+.comment-reactions { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem }
+.comment-reactions span { padding: .1rem .5rem; border: 1px solid var(--faint); border-radius: 1rem; background: var(--wash); color: var(--ink); font-size: .82rem; line-height: 1.5; white-space: nowrap }
 .comment-actions { margin-top: .6rem; gap: 1rem }
 .replies { padding-left: .85rem; margin-top: .9rem; border-left: 2px solid var(--faint) }
 .replies .comment { grid-template-columns: 1.8rem minmax(0,1fr); padding-block: .5rem; border: 0; font-size: .93rem }

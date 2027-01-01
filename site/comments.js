@@ -27,6 +27,25 @@
     return a;
   }
 
+  const reactionTypes = [
+    ['+1', '👍'], ['-1', '👎'], ['laugh', '😄'], ['hooray', '🎉'],
+    ['confused', '😕'], ['heart', '❤️'], ['rocket', '🚀'], ['eyes', '👀'],
+  ];
+
+  function appendReactions(content, reactions, zh) {
+    if (!reactions) return;
+    const row = element('div', 'comment-reactions');
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', zh ? '表情反应' : 'Reactions');
+    for (const [key, emoji] of reactionTypes) {
+      const count = reactions[key];
+      if (Number.isSafeInteger(count) && count > 0) {
+        row.append(element('span', '', emoji + ' ' + count));
+      }
+    }
+    if (row.childElementCount) content.append(row);
+  }
+
   function comment(item, zh, replies) {
     const card = element('div', 'comment');
     const avatar = element('img', '');
@@ -44,6 +63,7 @@
     }
 
     if (item.body?.trim()) content.append(renderCommentBody(item));
+    appendReactions(content, item.reactions, zh);
     if (replies) {
       const actions = element('div', 'comment-actions');
       if (!item.locked) actions.append(link(item.html_url + '#new_comment_field', zh ? '回复' : 'Reply'));
