@@ -613,7 +613,7 @@ button.switch-language {
     <div class="meta">
       <time datetime="2026-12-24">2026.12.24</time>
       <a href="https://trinkle23897.github.io/tag/ai/" rel="tag">AI</a>
-      <span>45 min read</span>
+      <span>44 min read</span>
       <span class="views" hidden><span data-count="page_pv" data-unit="views"></span></span>
     </div>
   </header>
@@ -1196,12 +1196,10 @@ And why is there still so much room to compress neural nets? My guess is that th
 <video aria-label="A robotic hand catches a falling pen and cycles through eight poses to keep it spinning. Red characters show which joint angles change for a 10% thicker pen." autoplay="" controls="" height="612" loop="" muted="" playsinline="" poster="figures/pen-spin.jpg" src="figures/pen-spin.mp4?v=11" width="1088"><a href="figures/pen-spin.mp4?v=11">A robotic hand catches a falling pen and cycles through eight poses to keep it spinning. Red characters show which joint angles change for a 10% thicker pen.</a></video>
 <h4 id="en-real-robots"><a aria-label="Real Robots" class="section-link" href="#en-real-robots">#</a>Real Robots</h4>
 <p><em>Jan 1 update.</em> I wrote that by the time the robot gets to the stairs, it knows how to climb them. What if only the robot in the simulator knows how?</p>
-<p>I don’t have a robot handy, so <a href="https://x.com/Trinkle23897/status/2138731170716414161">I asked on X</a>. <a href="https://x.com/StuYt1111/status/2138962703473344747">Yutian Zhang’s team</a> actually tried it. They used HL to write a policy for the S10, a wheeled quadruped that could go up and down 20 cm steps in MuJoCo. They put it on the real robot without tuning a single parameter. On a 30° ramp, it went up ten times and down ten times. All twenty runs worked. The 20 cm steps? <a href="https://github.com/Ytydt-Reuz/heuristic-learning-s10piper#zero-shot-hardware-results">Ten tries each way. Zero successes.</a></p>
-<p>How many rounds of feedback from the real robot separate 0/10 from 10/10? If we started over with a smarter LLM, could the answer be zero?</p>
+<p>I don’t have a robot handy, so <a href="https://x.com/Trinkle23897/status/2138731170716414161">I asked people on X to give it a try</a>.</p>
 <p class="demo-note"><small>Newest posts first, in Pacific time. Results are from the authors. Some demos use neural nets. Transferring without edits doesn’t mean the sim-to-real gap is zero.</small></p>
 <details class="robot-demos">
 <summary>Locomotion (8 demos)</summary>
-<p>Both teams used HL to make a robot dance. <a href="https://jiahuilei.com/blog/heuristic-mimic/">R1 v0.3</a> uses model predictive control (MPC) to replan the next half second of motion every 40 ms. The <a href="https://github.com/Huy-Quang-Dao/codeTrack">G1</a> skips MPC. It computes the dance in advance and corrects its ankles and hips 200 times a second.</p>
 <div aria-label="Time (PT)" class="table-scroll" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -1788,7 +1786,7 @@ cd "$(mktemp -d)"
     <div class="meta">
       <time datetime="2026-12-24">2026.12.24</time>
       <a href="https://trinkle23897.github.io/tag/ai/" rel="tag">AI</a>
-      <span>约 35 分钟</span>
+      <span>约 34 分钟</span>
       <span class="views" hidden><span data-count="page_pv" data-unit="次阅读"></span></span>
     </div>
   </header>
@@ -2371,12 +2369,10 @@ for c in range(1000):
 <video aria-label="灵巧手接住落笔，用 8 个手势循环转笔。笔加粗 10% 后，红字标出了为调整握法改动的关节角。" autoplay="" controls="" height="612" loop="" muted="" playsinline="" poster="figures/pen-spin.jpg" src="figures/pen-spin.mp4?v=11" width="1088"><a href="figures/pen-spin.mp4?v=11">灵巧手接住落笔，用 8 个手势循环转笔。笔加粗 10% 后，红字标出了为调整握法改动的关节角。</a></video>
 <h4 id="zh-real-robots"><a aria-label="真机实验" class="section-link" href="#zh-real-robots">#</a>真机实验</h4>
 <p><em>1 月 1 日补记</em>　前面说「走到跟前就会了」，万一它只在模拟器里会呢？</p>
-<p>我手边没有机器人，就<a href="https://x.com/Trinkle23897/status/2138731170716414161">在 X 上问了一下大家</a>。<a href="https://x.com/StuYt1111/status/2138962703473344747">Yutian Zhang 他们</a>还真去试了。他们用 HL 给轮足机器人 S10 写了个 policy，在 MuJoCo 里能上下 20 cm 的台阶。一个参数都没调，直接上真机。30° 的坡，上下各试了 10 次，全过了。20 cm 的台阶呢？上下也各试了 10 次，<a href="https://github.com/Ytydt-Reuz/heuristic-learning-s10piper#zero-shot-hardware-results">一次都没过</a>。</p>
-<p>那这个 0/10 离 10/10 还差几次真机反馈？换个更聪明的 LLM 从头来一遍，有没有可能一次都不用？</p>
+<p>我手边没有机器人，就<a href="https://x.com/Trinkle23897/status/2138731170716414161">在 X 上请大家帮忙试了试</a>。</p>
 <p class="demo-note"><small>按 X 发帖时间倒序排列（太平洋时间）。结果来自作者，也收了几组用到 NN 的 demo。没改过策略，不等于没有 sim2real gap。</small></p>
 <details class="robot-demos">
 <summary>Locomotion（8 组）</summary>
-<p>同样是用 HL 让机器人跳舞，<a href="https://jiahuilei.com/blog/heuristic-mimic/">R1 的公开版 v0.3</a> 每隔 40 毫秒就用模型预测控制（MPC）重新规划接下来近半秒的动作。<a href="https://github.com/Huy-Quang-Dao/codeTrack">G1</a> 没用 MPC，提前算好整支舞，跳的时候每秒调整 200 次脚踝和髋关节。</p>
 <div aria-label="时间 (PT)" class="table-scroll" role="region" tabindex="0"><table>
 <thead>
 <tr>

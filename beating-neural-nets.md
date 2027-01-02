@@ -337,16 +337,12 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 *1 月 1 日补记*　前面说「走到跟前就会了」，万一它只在模拟器里会呢？
 
-我手边没有机器人，就[在 X 上问了一下大家](https://x.com/Trinkle23897/status/2138731170716414161)。[Yutian Zhang 他们](https://x.com/StuYt1111/status/2138962703473344747)还真去试了。他们用 HL 给轮足机器人 S10 写了个 policy，在 MuJoCo 里能上下 20 cm 的台阶。一个参数都没调，直接上真机。30° 的坡，上下各试了 10 次，全过了。20 cm 的台阶呢？上下也各试了 10 次，[一次都没过](https://github.com/Ytydt-Reuz/heuristic-learning-s10piper#zero-shot-hardware-results)。
-
-那这个 0/10 离 10/10 还差几次真机反馈？换个更聪明的 LLM 从头来一遍，有没有可能一次都不用？
+我手边没有机器人，就[在 X 上请大家帮忙试了试](https://x.com/Trinkle23897/status/2138731170716414161)。
 
 <p class="demo-note"><small>按 X 发帖时间倒序排列（太平洋时间）。结果来自作者，也收了几组用到 NN 的 demo。没改过策略，不等于没有 sim2real gap。</small></p>
 
 <details markdown="1" class="robot-demos">
 <summary>Locomotion（8 组）</summary>
-
-同样是用 HL 让机器人跳舞，[R1 的公开版 v0.3](https://jiahuilei.com/blog/heuristic-mimic/) 每隔 40 毫秒就用模型预测控制（MPC）重新规划接下来近半秒的动作。[G1](https://github.com/Huy-Quang-Dao/codeTrack) 没用 MPC，提前算好整支舞，跳的时候每秒调整 200 次脚踝和髋关节。
 
 | 时间 (PT) | 视频 · 作者 | 控制算法 | 真机表现 | Sim2real gap 与改动 |
 | :--- | :--- | :--- | :--- | :--- |

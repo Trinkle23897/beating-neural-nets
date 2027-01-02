@@ -337,16 +337,12 @@ All I gave the agent was Unitree’s simulated hand to play with. No human demos
 
 *Jan 1 update.* I wrote that by the time the robot gets to the stairs, it knows how to climb them. What if only the robot in the simulator knows how?
 
-I don’t have a robot handy, so [I asked on X](https://x.com/Trinkle23897/status/2138731170716414161). [Yutian Zhang’s team](https://x.com/StuYt1111/status/2138962703473344747) actually tried it. They used HL to write a policy for the S10, a wheeled quadruped that could go up and down 20 cm steps in MuJoCo. They put it on the real robot without tuning a single parameter. On a 30° ramp, it went up ten times and down ten times. All twenty runs worked. The 20 cm steps? [Ten tries each way. Zero successes.](https://github.com/Ytydt-Reuz/heuristic-learning-s10piper#zero-shot-hardware-results)
-
-How many rounds of feedback from the real robot separate 0/10 from 10/10? If we started over with a smarter LLM, could the answer be zero?
+I don’t have a robot handy, so [I asked people on X to give it a try](https://x.com/Trinkle23897/status/2138731170716414161).
 
 <p class="demo-note"><small>Newest posts first, in Pacific time. Results are from the authors. Some demos use neural nets. Transferring without edits doesn’t mean the sim-to-real gap is zero.</small></p>
 
 <details markdown="1" class="robot-demos">
 <summary>Locomotion (8 demos)</summary>
-
-Both teams used HL to make a robot dance. [R1 v0.3](https://jiahuilei.com/blog/heuristic-mimic/) uses model predictive control (MPC) to replan the next half second of motion every 40 ms. The [G1](https://github.com/Huy-Quang-Dao/codeTrack) skips MPC. It computes the dance in advance and corrects its ankles and hips 200 times a second.
 
 | Time (PT) | Video · Author | Control algorithm | On hardware | Sim-to-real gap & fixes |
 | :--- | :--- | :--- | :--- | :--- |
