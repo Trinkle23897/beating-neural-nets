@@ -59,6 +59,28 @@ python unitree/eval.py unitree/1000b.py --seed 88000000
 python unitree/eval.py --thick unitree/1000b.py --seed 88100000
 ~~~
 
+## Let the pen settle first, in 355 bytes
+
+When the pen lands pointing 139° to 180° from the palm's x axis, give or take half a turn, `365b.py` keeps it only 73% of the time, against 92% everywhere else. Starting the loop earlier or later doesn't fix it.
+
+[355b.py](355b.py) handles that range separately. It holds one of its eight poses still for 31 ticks, lets the pen settle, then starts the loop from there. Everywhere else it starts right away, as before. Each pose now lasts seven ticks instead of six. In that range it keeps 95%, the same as everywhere else.
+
+| Pen | 355 bytes | 365 bytes | 1,000 bytes |
+| --- | ---: | ---: | ---: |
+| 16 mm, same drops as `1000b.csv` | 982 / 1,024 (95.9%) | 899 / 1,024 (87.8%) | 963 / 1,024 (94.0%) |
+| 16 mm, 4,096 more drops | 3,890 / 4,096 (95.0%) | 3,585 / 4,096 (87.5%) | 3,881 / 4,096 (94.8%) |
+| 17.6 mm | 486 / 512 (94.9%) | 434 / 512 (84.8%) | 489 / 512 (95.5%) |
+| 14.4 mm | 455 / 512 (88.9%) | 381 / 512 (74.4%) | 381 / 512 (74.4%) |
+| 19.2 mm | 433 / 512 (84.6%) | 294 / 512 (57.4%) | 424 / 512 (82.8%) |
+
+On each row, all three policies got the same drops, and the 365-byte column is `365b.py` at every diameter. The policy was fixed before these drops were run. Its numbers were tuned only on the 16 mm pen. The 14.4 and 19.2 mm pens change only the radius in `scene.npz`, with the same mass, the way the 17.6 mm pen does.
+
+It spins more slowly, at about 26 effective turns a minute instead of 31. The eight poses started from the ones in `365b.py` and were adjusted by a black-box search. About 14% of the joint targets lie beyond the joint limits, by up to 0.62 rad. [355b.csv](355b.csv) lists every drop for all three policies.
+
+~~~sh
+python unitree/eval.py unitree/355b.py --seed 88000000
+~~~
+
 ## Spin and then hold
 
 [pen_settle.py](pen_settle.py) explores a tradeoff in the pass rule. It uses the initial observation to choose a reach adjustment, follows the eight poses from [1000b.py](1000b.py) for 21 cycles, then holds the third pose until the minute ends. It starts holding after about 21–22 seconds. The timing is fixed by the starting phase. The hand gets no turn counter, diameter or further observations.
