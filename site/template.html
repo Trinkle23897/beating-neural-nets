@@ -378,6 +378,14 @@ button.switch-language {
     </form>
     <div class="results" aria-live="polite"></div>
   </dialog>
+  <dialog id="demo-player" aria-labelledby="demo-title">
+    <form method="dialog">
+      <strong id="demo-title"></strong>
+      <a target="_blank" rel="noopener noreferrer"><span class="zh">原帖</span><span class="en">Post</span> ↗</a>
+      <button autofocus><span aria-hidden="true">×</span></button>
+    </form>
+    <div class="demo-screen"></div>
+  </dialog>
 __EXTRA__
   <script>
 (() => {
@@ -575,7 +583,7 @@ dialog.onclick = event => {
   if (event.target === dialog) dialog.close()
 }
 document.addEventListener('keydown', event => {
-  if (!dialog.open && event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey) {
+  if (!document.querySelector('dialog[open]') && event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey) {
     event.preventDefault()
     openSearch()
   }

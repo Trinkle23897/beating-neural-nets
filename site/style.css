@@ -195,8 +195,8 @@
 .prose .robot-demos .table-scroll { margin: .9em 0 0; }
 .prose .robot-demos table { table-layout: fixed; }
 .prose .robot-demos :is(td, th) { min-width: 0; vertical-align: top; padding: .75em .42em; overflow-wrap: break-word; }
-.prose .robot-demos th:first-child { width: 6.35em; }
-.prose .robot-demos th:nth-child(2) { width: 17%; }
+.prose .robot-demos th:first-child { width: 6em; }
+.prose .robot-demos th:nth-child(2) { width: 18%; }
 .prose .robot-demos th:nth-child(3) { width: 22%; }
 .prose .robot-demos th:nth-child(4) { width: 18.5%; }
 .prose .robot-demos :is(th, td):first-child { padding-left: .32em; padding-right: .25em; }
@@ -204,6 +204,30 @@
 .prose .robot-demos td small { color: var(--muted); font-size: .86em; }
 .prose .robot-demos td time { font-size: .89em; line-height: 1.45; white-space: nowrap; }
 .prose .robot-demos td time small { font-size: .94em; }
+
+.prose .robot-demos td small a { color: inherit; text-decoration-color: var(--faint); }
+.prose .robot-demos td small a:hover { color: var(--accent); text-decoration-color: currentColor; }
+.prose .demo-preview {
+  position: relative; display: grid; place-items: center; width: min(100%, 13rem); aspect-ratio: 16 / 9;
+  margin: 0 0 .45em; background: #303841; border-radius: .35rem; overflow: hidden; text-decoration: none;
+}
+.prose .demo-preview img { position: absolute; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+.demo-preview::after {
+  content: ""; position: relative; width: 1.75rem; height: 1.75rem; border-radius: 50%;
+  background: #111a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M9 6 18 12 9 18Z'/%3E%3C/svg%3E") center / 100% no-repeat;
+}
+a.demo-preview::after { content: "X ↗"; color: white; background: #111c; width: auto; height: auto; padding: .15em .6em; border-radius: 1em; font-size: .86em; }
+.demo-preview:is(:hover, :focus-visible)::after { background-color: #111; }
+html:has(#demo-player[open]) { overflow: hidden; }
+#demo-player { max-height: 92dvh; }
+#demo-player:has(video) { width: min(54rem, 100% - 1.5rem); }
+#demo-player::backdrop { background: #10151dcc; }
+#demo-player form { padding: .25rem .4rem .25rem 1rem; gap: .6rem; }
+#demo-player a { margin-left: auto; color: var(--accent); white-space: nowrap; font-size: .9rem; }
+#demo-player button { font-size: 1.45rem; }
+.demo-screen { max-height: 77dvh; overflow-y: auto; overscroll-behavior: contain; }
+.demo-screen video { display: block; width: 100%; max-height: 77dvh; background: #000; }
+.demo-screen p:not(:empty) { padding: 1.5rem; text-align: center; color: var(--muted); }
 @container scores (max-width: 644px) {
   .prose .robot-demos .table-scroll table, .prose .robot-demos tbody { display: block; }
   .prose .robot-demos thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -212,6 +236,8 @@
   .prose .robot-demos td:first-child { grid-column: 2; grid-row: 1; text-align: right !important; }
   .prose .robot-demos td:first-child small::after { content: " PT"; }
   .prose .robot-demos td:nth-child(2) { grid-column: 1; grid-row: 1; font-size: 1.07em; }
+  .prose .robot-demos td small:has(a) { display: flex; flex-wrap: wrap; column-gap: .75em; }
+  .prose .robot-demos td small br { display: none; }
   .prose .robot-demos td:nth-child(n+3) { grid-column: 1 / -1; }
   .prose .robot-demos td:nth-child(n+3)::before { display: inline-block; font-size: .88em; color: var(--muted); margin-right: .75em; }
   .prose .robot-demos td:nth-child(3)::before { content: "控制算法"; }
@@ -223,6 +249,7 @@
 }
 
 @media print {
+  .prose .demo-preview { display: none; }
   .go-figure output, .go-figure figcaption, .opponents label:not(:has(:checked)) {display:none;}
   .opponents label:has(:checked) { color: var(--ink); background: none; }
   .table-scroll { overflow: visible; font-size: 11px; }

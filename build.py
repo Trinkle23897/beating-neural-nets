@@ -383,9 +383,9 @@ def generate(dest):
             + json.dumps(go_results(), separators=(",", ":"))
             + "</script>"
         ),
-        "SCRIPT": (folder / "chart.js").read_text()
-        + "\n"
-        + (folder / "comments.js").read_text(),
+        "SCRIPT": "\n".join(
+            (folder / name).read_text() for name in ("chart.js", "demos.js", "comments.js")
+        ),
     }
     template = before + "__ARTICLES__" + after
     values["ARTICLES"] = "".join(render(lang, layout) for lang in ("en", "zh"))
