@@ -30,6 +30,8 @@ ARTICLE = (
     "agi",
     "llms",
     "robotics",
+    "pen-spinning",
+    "real-robots",
     "rsi",
     "disclaimer",
     "acknowledgments",

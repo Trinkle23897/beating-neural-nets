@@ -325,11 +325,15 @@ Suppose that works. A robot sees a flight of stairs with uneven steps. In the te
 
 Seen this way, a reflex might just be a cache for intelligence.
 
+#### Pen Spinning
+
 *Dec 28 update.* Four days after I published this post, [Unitree announced it was open-sourcing its pen-spinning environment](https://x.com/UnitreeRobotics/status/2137506962111955271). [6.3 Astra](https://help.openai.com/en/articles/9624314-model-release-notes) came out even earlier, so I’m not worried about it having seen [Unitree’s code](https://github.com/unitreerobotics/unitree_dex5s_pen_spin) during pretraining.
 
 All I gave the agent was Unitree’s simulated hand to play with. No human demos or rewards from the repo. With HL, I got [365 bytes of Python](unitree/365b.py) to catch a falling pen and spin it for a minute [89.2% of the time](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-unitree). It even generalized a bit. I made the pen 10% thicker and the same code still worked 85% of the time. I fed the script the trajectory from an earlier spin. In **1.3 seconds**, it worked out [a new grip](unitree/365b-thick.py) that brought the success rate back up to 90%.
 
 <video src="figures/pen-spin.mp4?v=11" poster="figures/pen-spin.jpg" width="1088" height="612" autoplay muted loop playsinline controls aria-label="A robotic hand catches a falling pen and cycles through eight poses to keep it spinning. Red characters show which joint angles change for a 10% thicker pen."><a href="figures/pen-spin.mp4?v=11">A robotic hand catches a falling pen and cycles through eight poses to keep it spinning. Red characters show which joint angles change for a 10% thicker pen.</a></video>
+
+#### Real Robots
 
 *Jan 1 update.* I wrote that by the time the robot gets to the stairs, it knows how to climb them. What if only the robot in the simulator knows how?
 

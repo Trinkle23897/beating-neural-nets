@@ -636,6 +636,8 @@ button.switch-language {
 <li class="toc-level-3"><a href="#en-agi">Heuristic AGI</a></li>
 <li class="toc-level-3"><a href="#en-llms">Beyond Model, Neural Network and LLM</a></li>
 <li class="toc-level-3"><a href="#en-robotics">Robotics</a></li>
+<li class="toc-level-4"><a href="#en-pen-spinning">Pen Spinning</a></li>
+<li class="toc-level-4"><a href="#en-real-robots">Real Robots</a></li>
 <li class="toc-level-3"><a href="#en-rsi">Are we approaching RSI the right way?</a></li>
 <li class="toc-level-2"><a href="#en-disclaimer">Disclaimer</a></li>
 <li class="toc-level-2"><a href="#en-acknowledgments">Acknowledgments</a></li>
@@ -1188,9 +1190,11 @@ And why is there still so much room to compress neural nets? My guess is that th
 <p>We could write code with HL to solve all 11 MuJoCo tasks above. As frontier models get smarter, a controller that takes an hour to write today might take a minute. A generation later, it might take a second to write a better one.</p>
 <p>Suppose that works. A robot sees a flight of stairs with uneven steps. In the ten seconds it takes to walk over, it writes a policy and tries it a few times in a simulator. When it first saw the stairs, it didn’t know how to climb them. By the time it gets there, it does. Next time it sees a similar staircase, it can just reuse the policy.</p>
 <p>Seen this way, a reflex might just be a cache for intelligence.</p>
+<h4 id="en-pen-spinning"><a aria-label="Pen Spinning" class="section-link" href="#en-pen-spinning">#</a>Pen Spinning</h4>
 <p><em>Dec 28 update.</em> Four days after I published this post, <a href="https://x.com/UnitreeRobotics/status/2137506962111955271">Unitree announced it was open-sourcing its pen-spinning environment</a>. <a href="https://help.openai.com/en/articles/9624314-model-release-notes">6.3 Astra</a> came out even earlier, so I’m not worried about it having seen <a href="https://github.com/unitreerobotics/unitree_dex5s_pen_spin">Unitree’s code</a> during pretraining.</p>
 <p>All I gave the agent was Unitree’s simulated hand to play with. No human demos or rewards from the repo. With HL, I got <a href="unitree/365b.py">365 bytes of Python</a> to catch a falling pen and spin it for a minute <a href="#en-appendix-unitree">89.2% of the time</a>. It even generalized a bit. I made the pen 10% thicker and the same code still worked 85% of the time. I fed the script the trajectory from an earlier spin. In <strong>1.3 seconds</strong>, it worked out <a href="unitree/365b-thick.py">a new grip</a> that brought the success rate back up to 90%.</p>
 <video aria-label="A robotic hand catches a falling pen and cycles through eight poses to keep it spinning. Red characters show which joint angles change for a 10% thicker pen." autoplay="" controls="" height="612" loop="" muted="" playsinline="" poster="figures/pen-spin.jpg" src="figures/pen-spin.mp4?v=11" width="1088"><a href="figures/pen-spin.mp4?v=11">A robotic hand catches a falling pen and cycles through eight poses to keep it spinning. Red characters show which joint angles change for a 10% thicker pen.</a></video>
+<h4 id="en-real-robots"><a aria-label="Real Robots" class="section-link" href="#en-real-robots">#</a>Real Robots</h4>
 <p><em>Jan 1 update.</em> I wrote that by the time the robot gets to the stairs, it knows how to climb them. What if only the robot in the simulator knows how?</p>
 <p>I don’t have a robot handy, so <a href="https://x.com/Trinkle23897/status/2138731170716414161">I asked on X</a>. <a href="https://x.com/StuYt1111/status/2138962703473344747">Yutian Zhang’s team</a> actually tried it. They used HL to write a policy for the S10, a wheeled quadruped that could go up and down 20 cm steps in MuJoCo. They put it on the real robot without tuning a single parameter. On a 30° ramp, it went up ten times and down ten times. All twenty runs worked. The 20 cm steps? <a href="https://github.com/Ytydt-Reuz/heuristic-learning-s10piper#zero-shot-hardware-results">Ten tries each way. Zero successes.</a></p>
 <p>How many rounds of feedback from the real robot separate 0/10 from 10/10? If we started over with a smarter LLM, could the answer be zero?</p>
@@ -1807,6 +1811,8 @@ cd "$(mktemp -d)"
 <li class="toc-level-3"><a href="#zh-agi">Heuristic AGI</a></li>
 <li class="toc-level-3"><a href="#zh-llms">Beyond Model, Neural Network and LLM</a></li>
 <li class="toc-level-3"><a href="#zh-robotics">Robotics</a></li>
+<li class="toc-level-4"><a href="#zh-pen-spinning">灵巧手转笔</a></li>
+<li class="toc-level-4"><a href="#zh-real-robots">真机实验</a></li>
 <li class="toc-level-3"><a href="#zh-rsi">当前的 RSI 路线是正确的吗？</a></li>
 <li class="toc-level-2"><a href="#zh-disclaimer">免责声明</a></li>
 <li class="toc-level-2"><a href="#zh-acknowledgments">致谢</a></li>
@@ -2359,9 +2365,11 @@ for c in range(1000):
 <p>前面 11 个 MuJoCo 任务，都可以用 HL 生成代码直接解决。我相信，随着前沿模型的智能水平提升，今天要花一个小时才能写出来的控制策略，以后可能只需要一分钟。再下一代，可能只需要一秒钟就能生成一个更好的控制策略。</p>
 <p>如果上述情况可以实现，那么遇到一个新的场景，比如一段台阶高低不一的楼梯，机器人可以在走过去的十秒钟里写好一个 policy，再在模拟器里试几遍。刚看见这段楼梯的时候还不会上，走到跟前就会了。下次遇到类似的楼梯，直接复用这个 policy 就行了。</p>
 <p>从这个角度来看，条件反射可能就是智能的 cache。</p>
+<h4 id="zh-pen-spinning"><a aria-label="灵巧手转笔" class="section-link" href="#zh-pen-spinning">#</a>灵巧手转笔</h4>
 <p><em>12 月 28 日补记</em>　我发完这篇文章 4 天后，宇树<a href="https://x.com/UnitreeRobotics/status/2137506962111955271">宣布开源灵巧手转笔的仿真环境</a>。<a href="https://help.openai.com/en/articles/9624314-model-release-notes">6.3 Astra</a> 发布得更早，不用担心它在预训练时就见过<a href="https://github.com/unitreerobotics/unitree_dex5s_pen_spin">宇树这套代码</a>。</p>
 <p>我只给了个能交互的宇树的灵巧手环境，没给任何仓库里面的 human demo 和 reward。最后用 HL 搓了 <a href="unitree/365b.py">365 字节的 Python</a>，让灵巧手接住从空中掉下来的笔，再转上一分钟，<a href="#zh-appendix-unitree">成功率 89.2%</a>。甚至还具有一定的泛化能力，当笔粗了 10% 之后成功率还有 85%。拿之前的转笔轨迹，<strong>只花了 1.3 秒</strong>就算出了<a href="unitree/365b-thick.py">新的握法</a>，成功率又到了 90%。</p>
 <video aria-label="灵巧手接住落笔，用 8 个手势循环转笔。笔加粗 10% 后，红字标出了为调整握法改动的关节角。" autoplay="" controls="" height="612" loop="" muted="" playsinline="" poster="figures/pen-spin.jpg" src="figures/pen-spin.mp4?v=11" width="1088"><a href="figures/pen-spin.mp4?v=11">灵巧手接住落笔，用 8 个手势循环转笔。笔加粗 10% 后，红字标出了为调整握法改动的关节角。</a></video>
+<h4 id="zh-real-robots"><a aria-label="真机实验" class="section-link" href="#zh-real-robots">#</a>真机实验</h4>
 <p><em>1 月 1 日补记</em>　前面说「走到跟前就会了」，万一它只在模拟器里会呢？</p>
 <p>我手边没有机器人，就<a href="https://x.com/Trinkle23897/status/2138731170716414161">在 X 上问了一下大家</a>。<a href="https://x.com/StuYt1111/status/2138962703473344747">Yutian Zhang 他们</a>还真去试了。他们用 HL 给轮足机器人 S10 写了个 policy，在 MuJoCo 里能上下 20 cm 的台阶。一个参数都没调，直接上真机。30° 的坡，上下各试了 10 次，全过了。20 cm 的台阶呢？上下也各试了 10 次，<a href="https://github.com/Ytydt-Reuz/heuristic-learning-s10piper#zero-shot-hardware-results">一次都没过</a>。</p>
 <p>那这个 0/10 离 10/10 还差几次真机反馈？换个更聪明的 LLM 从头来一遍，有没有可能一次都不用？</p>
