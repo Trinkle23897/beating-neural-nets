@@ -1310,7 +1310,7 @@ And why is there still so much room to compress neural nets? My guess is that th
 </table></div>
 </details>
 <details class="robot-demos">
-<summary>Manipulation (15 demos)</summary>
+<summary>Manipulation (16 demos)</summary>
 <div aria-label="Time (PT)" class="table-scroll" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -1349,6 +1349,13 @@ And why is there still so much room to compress neural nets? My guess is that th
 <td style="text-align: left;">HL · The arms reset each trial by removing the tubes, turning the rack to a random angle and checking its pose.</td>
 <td style="text-align: left;">The author reports 50/50 on consecutive trials with a frozen policy and random layouts. I couldn’t find public code or trial logs.</td>
 <td style="text-align: left;">The first version passed 19/20 in Isaac Sim and 0/2 on hardware. The agent revised the Python code using logs from the real arms.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><time datetime="2026-12-31T05:56-08:00">2026-12-31<br/><small>05:56</small></time></td>
+<td style="text-align: left;"><a href="https://x.com/ForthgoerGa/status/2138635380543127665">Cross-embodiment dexterous grasping</a><br/><small><a href="https://x.com/ForthgoerGa">Xin Fei</a></small></td>
+<td style="text-align: left;">HL · <a href="https://nus-lins-lab.github.io/AgenDexGraspWeb/">AgenDexGrasp</a> (<a href="https://arxiv.org/abs/2612.37328">paper</a>, <a href="https://github.com/ForthgoerGa/AgenDexGrasp">code</a>). Dual RealSense D435 depth views and SAM2 masks are <a href="https://github.com/ForthgoerGa/AgenDexGrasp/blob/main/real_world/pointcloud_fusion.py">fused into world-frame point clouds</a>. The weight-free controller plans from URDF geometry with <a href="https://github.com/ForthgoerGa/AgenDexGrasp/blob/main/experiments/cross_embodiment/cloud_grasp/policy.py">closed-loop point-cloud and joint feedback</a>.</td>
+<td style="text-align: left;"><a href="https://nus-lins-lab.github.io/AgenDexGraspWeb/#real">Project page</a> reports four skills on an xArm7: general grasping 89% (XHand) and 92% (Wuji), tiny objects 76% (XHand with modified fingertips), dense clutter 87% (XHand), and dynamic grasping 86% (XHand). Per-trial counts and logs are not published.</td>
+<td style="text-align: left;">Corresponding held-out sim rates are 96.2%, 92.6%, 87.4%, 88.5%, and 93.2%. Sim uses complete unoccluded surface clouds, while hardware uses dual-D435 partial depth with SAM2 tracking; some hardware adjustments were made, with specific edits undisclosed.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><time datetime="2026-12-31T03:15-08:00">2026-12-31<br/><small>03:15</small></time></td>
@@ -1825,7 +1832,7 @@ cd "$(mktemp -d)"
     <div class="meta">
       <time datetime="2026-12-24">2026.12.24</time>
       <a href="https://trinkle23897.github.io/tag/ai/" rel="tag">AI</a>
-      <span>约 34 分钟</span>
+      <span>约 35 分钟</span>
       <span class="views" hidden><span data-count="page_pv" data-unit="次阅读"></span></span>
     </div>
   </header>
@@ -2483,7 +2490,7 @@ for c in range(1000):
 </table></div>
 </details>
 <details class="robot-demos">
-<summary>Manipulation（15 组）</summary>
+<summary>Manipulation（16 组）</summary>
 <div aria-label="时间 (PT)" class="table-scroll" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -2522,6 +2529,13 @@ for c in range(1000):
 <td style="text-align: left;">HL · 两只机械臂自己拔管、随机转动试管架，检查位置后再跑下一局。</td>
 <td style="text-align: left;">冻结策略后连测 50 个随机布局，作者自报 50/50。未见开源代码或逐局日志。</td>
 <td style="text-align: left;">首版在 Isaac Sim 里 19/20，上真机 0/2。Agent 根据真机日志反复改 Python 代码。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><time datetime="2026-12-31T05:56-08:00">2026-12-31<br/><small>05:56</small></time></td>
+<td style="text-align: left;"><a href="https://x.com/ForthgoerGa/status/2138635380543127665">灵巧手跨本体抓取</a><br/><small><a href="https://x.com/ForthgoerGa">费昕</a></small></td>
+<td style="text-align: left;">HL · <a href="https://nus-lins-lab.github.io/AgenDexGraspWeb/">AgenDexGrasp</a>（<a href="https://arxiv.org/abs/2612.37328">论文</a> · <a href="https://github.com/ForthgoerGa/AgenDexGrasp">代码</a>）。前端用双 D435 深度融合与 SAM2 掩码构建<a href="https://github.com/ForthgoerGa/AgenDexGrasp/blob/main/real_world/pointcloud_fusion.py">世界坐标点云</a>；控制器无神经网络权重，按 URDF 几何与<a href="https://github.com/ForthgoerGa/AgenDexGrasp/blob/main/experiments/cross_embodiment/cloud_grasp/policy.py">闭环点云/关节反馈</a>规划并执行抓取。</td>
+<td style="text-align: left;"><a href="https://nus-lins-lab.github.io/AgenDexGraspWeb/#real">项目页</a>报告 xArm7 上 4 项技能：常规抓取 XHand 89%、Wuji 手 92%；微小物体 76%（改装指尖）；密集堆叠 87%；动态抓取 86%。未公布真机单局日志与总试次数。</td>
+<td style="text-align: left;">对应仿真未见物体成功率为 96.2% / 92.6% / 87.4% / 88.5% / 93.2%。仿真提供完整无遮挡表面点云，真机为双视角深度加 SAM2 局部观测，部署时做了一些真机调整，具体细节未披露。</td>
 </tr>
 <tr>
 <td style="text-align: left;"><time datetime="2026-12-31T03:15-08:00">2026-12-31<br/><small>03:15</small></time></td>
@@ -3621,6 +3635,8 @@ function setupChart(figure, opponents, selectOpponent) {
       src: 'https://huggingface.co/datasets/glowingspirits/OpenETA-RL-Trajectories/resolve/04104e2bc368cd9dddfef64c30cbad6df762f929/videos/real_05_sheep_v4.mp4' },
     '2138674915750588894': { thumb: '2138674867742584833/img/PPyfLb9-fs-YCc2v.jpg' },
     '2138664138725351654': { thumb: '2138607091711676416/img/BKL_41a-56fI8UYB.jpg' },
+    '2138635380543127665': { poster: 'https://nus-lins-lab.github.io/AgenDexGraspWeb/assets/video/dynamic.jpg',
+      src: 'https://nus-lins-lab.github.io/AgenDexGraspWeb/assets/video/dynamic.mp4' },
     '2138594916179833179': { poster: 'https://hongyuding.site/awesome-lavira/media/d_franka_pnp1.webp',
       src: 'https://hongyuding.site/awesome-lavira/media/d_franka_pnp1.mp4' },
     '2138528279535493449': { thumb: '2138528239484305408/img/NAW4EcYEsn2xVYpe.jpg' },
