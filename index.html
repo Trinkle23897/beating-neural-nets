@@ -613,7 +613,7 @@ button.switch-language {
     <div class="meta">
       <time datetime="2026-12-24">2026.12.24</time>
       <a href="https://trinkle23897.github.io/tag/ai/" rel="tag">AI</a>
-      <span>43 min read</span>
+      <span>44 min read</span>
       <span class="views" hidden><span data-count="page_pv" data-unit="views"></span></span>
     </div>
   </header>
@@ -1269,7 +1269,7 @@ And why is there still so much room to compress neural nets? My guess is that th
 </table></div>
 </details>
 <details class="robot-demos">
-<summary>Manipulation (11 demos)</summary>
+<summary>Manipulation (14 demos)</summary>
 <div aria-label="Time (PT)" class="table-scroll" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -1303,6 +1303,13 @@ And why is there still so much room to compress neural nets? My guess is that th
 <td style="text-align: left;">The author mentioned <a href="https://x.com/hinorthman/status/2138936166502347023">sensor noise</a> without reporting a measurement or fix.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><time datetime="2026-12-31T03:15-08:00">2026-12-31<br/><small>03:15</small></time></td>
+<td style="text-align: left;"><a href="https://x.com/hongyu39608/status/2138594916179833179">LaViRA pick and place</a><br/><small>Hongyu Ding</small></td>
+<td style="text-align: left;"><a href="https://x.com/hongyu39608/status/2138594918998413427">Frozen VLMs</a> plan and locate objects. The public Franka code picks grasps by shape and uses <a href="https://github.com/Darkness-hy/ultra-lavira-code/blob/ebb6a6e76be060b5dbccfde507083554f8e8fa59/ultra_lavira/core/ra.py#L37-L45">inverse kinematics</a>.</td>
+<td style="text-align: left;">100 autonomous demos on six robots. Total attempts unreported.</td>
+<td style="text-align: left;"><a href="https://x.com/hongyu39608/status/2138594921749848476">At 0:51</a>, the video shows three failures. An agent patched the code from hardware logs and the retries worked. No matched sim results.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><time datetime="2026-12-30T22:50-08:00">2026-12-30<br/><small>22:50</small></time></td>
 <td style="text-align: left;"><a href="https://x.com/XinLi1997/status/2138528279535493449">Left arm to right</a><br/><small>Xin Li</small></td>
 <td style="text-align: left;">An agent refined a pick-and-place skill. Planner undisclosed.</td>
@@ -1315,6 +1322,13 @@ And why is there still so much room to compress neural nets? My guess is that th
 <td style="text-align: left;">HL · Bimanual policy refined in sim. Controller undisclosed.</td>
 <td style="text-align: left;">Both arms cooperated and recovered from errors.</td>
 <td style="text-align: left;"><a href="https://x.com/YishuSHEN_Cyrus/status/2138339623063765496">Simulation video</a> available. No policy edits on hardware. No success rates reported for either setting.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><time datetime="2026-12-30T09:37-08:00">2026-12-30<br/><small>09:37</small></time></td>
+<td style="text-align: left;"><a href="https://x.com/zhaoyang_c68411/status/2138328608167035006">OpenRUA tabletop tasks</a><br/><small>Zhaoyang Chu</small></td>
+<td style="text-align: left;">An agent reads RGB-D images, writes ROS 2 code on the fly and calls a <a href="https://anon-openrua.github.io/trace-banana-plate-002.html">provided inverse kinematics tool</a>.</td>
+<td style="text-align: left;">Franka Panda passed <a href="https://anon-openrua.github.io/">23/30</a> across 10 tasks with three trials each.</td>
+<td style="text-align: left;">The agent starts fresh on hardware, so there’s no fixed sim policy to compare. For the banana, it compensated for a camera calibration offset by fitting the tabletop to depth data.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><time datetime="2026-12-30T02:16-08:00">2026-12-30<br/><small>02:16</small></time></td>
@@ -1343,6 +1357,13 @@ And why is there still so much room to compress neural nets? My guess is that th
 <td style="text-align: left;">An LLM uses force readings to revise actions online. Low-level controller undisclosed.</td>
 <td style="text-align: left;">Recovered from a stuck latch and a dropped lemon. <a href="https://x.com/VectorWang2/status/2138067827688910994">One run took about 30 minutes</a>.</td>
 <td style="text-align: left;">Only hardware results were reported.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><time datetime="2026-12-29T11:54-08:00">2026-12-29<br/><small>11:54</small></time></td>
+<td style="text-align: left;"><a href="https://x.com/_herobotics_/status/2138000799385137497">Turning a 2×2 cube</a><br/><small>Jerry He</small></td>
+<td style="text-align: left;">One SO-101 holds the bottom layer while the other turns the top 90°. When the view is unclear, the arms <a href="https://hzyjerry.github.io/writing/robotics-at-home/#perception">roll the cube</a>.</td>
+<td style="text-align: left;"><a href="https://hzyjerry.github.io/writing/robotics-at-home/#execution">Three turns in one take</a>. Full solve rate unreported.</td>
+<td style="text-align: left;">Drops were rare in sim but frequent on hardware. The arms <a href="https://hzyjerry.github.io/writing/robotics-at-home/#drops">monitor both grips</a>, regrasp after slips and press crooked layers flat against the table.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><time datetime="2026-12-29T08:53-08:00">2026-12-29<br/><small>08:53</small></time></td>
@@ -2412,7 +2433,7 @@ for c in range(1000):
 </table></div>
 </details>
 <details class="robot-demos">
-<summary>Manipulation（11 组）</summary>
+<summary>Manipulation（14 组）</summary>
 <div aria-label="时间 (PT)" class="table-scroll" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -2446,6 +2467,13 @@ for c in range(1000):
 <td style="text-align: left;">作者提到<a href="https://x.com/hinorthman/status/2138936166502347023">感知噪声</a>，没给误差或改法。</td>
 </tr>
 <tr>
+<td style="text-align: left;"><time datetime="2026-12-31T03:15-08:00">2026-12-31<br/><small>03:15</small></time></td>
+<td style="text-align: left;"><a href="https://x.com/hongyu39608/status/2138594916179833179">LaViRA 抓放</a><br/><small>Hongyu Ding</small></td>
+<td style="text-align: left;"><a href="https://x.com/hongyu39608/status/2138594918998413427">冻结的 VLM</a> 做规划和定位。公开的 Franka 版按形状选抓点，用<a href="https://github.com/Darkness-hy/ultra-lavira-code/blob/ebb6a6e76be060b5dbccfde507083554f8e8fa59/ultra_lavira/core/ra.py#L37-L45">逆运动学</a>算关节角。</td>
+<td style="text-align: left;">6 台机器人，100 段自主操作演示。未报总尝试次数。</td>
+<td style="text-align: left;"><a href="https://x.com/hongyu39608/status/2138594921749848476">0:51 起</a>展示了 3 次真机失败。Agent 看日志改代码，重试成功。没报同任务的仿真对照。</td>
+</tr>
+<tr>
 <td style="text-align: left;"><time datetime="2026-12-30T22:50-08:00">2026-12-30<br/><small>22:50</small></time></td>
 <td style="text-align: left;"><a href="https://x.com/XinLi1997/status/2138528279535493449">左右臂迁移</a><br/><small>Xin Li</small></td>
 <td style="text-align: left;">Agent 迭代抓放程序。运动规划算法未披露。</td>
@@ -2458,6 +2486,13 @@ for c in range(1000):
 <td style="text-align: left;">HL · 仿真中迭代双臂配合动作。控制算法未披露。</td>
 <td style="text-align: left;">两只手配合，操作出错后能自己恢复。</td>
 <td style="text-align: left;">有<a href="https://x.com/YishuSHEN_Cyrus/status/2138339623063765496">仿真录像</a>。上机后没改策略，两边都没报成功率。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><time datetime="2026-12-30T09:37-08:00">2026-12-30<br/><small>09:37</small></time></td>
+<td style="text-align: left;"><a href="https://x.com/zhaoyang_c68411/status/2138328608167035006">OpenRUA 桌面操作</a><br/><small>Zhaoyang Chu</small></td>
+<td style="text-align: left;">Agent 每局读 RGB-D，现场写 ROS 2 程序，调用<a href="https://anon-openrua.github.io/trace-banana-plate-002.html">现成的逆运动学工具</a>。</td>
+<td style="text-align: left;">Franka Panda 做 10 项任务，每项 3 次，共 <a href="https://anon-openrua.github.io/">23/30</a>。</td>
+<td style="text-align: left;">每局从头写，没沿用仿真策略。抓香蕉时，为了补偿相机标定误差，先用深度图拟合桌面。</td>
 </tr>
 <tr>
 <td style="text-align: left;"><time datetime="2026-12-30T02:16-08:00">2026-12-30<br/><small>02:16</small></time></td>
@@ -2486,6 +2521,13 @@ for c in range(1000):
 <td style="text-align: left;">LLM 在线读力传感器，卡住后改动作。底层控制器未披露。</td>
 <td style="text-align: left;">门把手卡住、柠檬掉了都能接着试。<a href="https://x.com/VectorWang2/status/2138067827688910994">这一趟约 30 分钟</a>。</td>
 <td style="text-align: left;">只报告了真机结果，没有仿真对照。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><time datetime="2026-12-29T11:54-08:00">2026-12-29<br/><small>11:54</small></time></td>
+<td style="text-align: left;"><a href="https://x.com/_herobotics_/status/2138000799385137497">双臂拧魔方</a><br/><small>Jerry He</small></td>
+<td style="text-align: left;">两条 SO-101 机械臂分工，一只手固定底层，另一只转 90°。看不清就<a href="https://hzyjerry.github.io/writing/robotics-at-home/#perception">翻面再看</a>。</td>
+<td style="text-align: left;">2×2 魔方，<a href="https://hzyjerry.github.io/writing/robotics-at-home/#execution">一镜到底连拧三次</a>。没报整局成功率。</td>
+<td style="text-align: left;">仿真里很少掉，真机经常滑脱。改成<a href="https://hzyjerry.github.io/writing/robotics-at-home/#drops">全程监测两只夹爪</a>，滑了就重抓。上下层错位时，借桌面压齐。</td>
 </tr>
 <tr>
 <td style="text-align: left;"><time datetime="2026-12-29T08:53-08:00">2026-12-29<br/><small>08:53</small></time></td>
