@@ -333,7 +333,7 @@ All I gave the agent was Unitree’s simulated hand to play with. No human demos
 
 <video src="figures/pen-spin.mp4?v=11" poster="figures/pen-spin.jpg" width="1088" height="612" autoplay muted loop playsinline controls aria-label="A robotic hand catches a falling pen and cycles through eight poses to keep it spinning. Red characters show which joint angles change for a 10% thicker pen."><a href="figures/pen-spin.mp4?v=11">A robotic hand catches a falling pen and cycles through eight poses to keep it spinning. Red characters show which joint angles change for a 10% thicker pen.</a></video>
 
-#### Real Robots
+#### Meta-HL for sim2real gap
 
 *Jan 1 update.* I wrote that by the time the robot gets to the stairs, it knows how to climb them. What if only the robot in the simulator knows how?
 

@@ -333,7 +333,7 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 <video src="figures/pen-spin.mp4?v=11" poster="figures/pen-spin.jpg" width="1088" height="612" autoplay muted loop playsinline controls aria-label="灵巧手接住落笔，用 8 个手势循环转笔。笔加粗 10% 后，红字标出了为调整握法改动的关节角。"><a href="figures/pen-spin.mp4?v=11">灵巧手接住落笔，用 8 个手势循环转笔。笔加粗 10% 后，红字标出了为调整握法改动的关节角。</a></video>
 
-#### 真机实验
+#### Meta-HL for sim2real gap
 
 *1 月 1 日补记*　前面说「走到跟前就会了」，万一它只在模拟器里会呢？
 
