@@ -25,6 +25,8 @@
       src: 'https://huggingface.co/datasets/glowingspirits/OpenETA-RL-Trajectories/resolve/04104e2bc368cd9dddfef64c30cbad6df762f929/videos/real_05_sheep_v4.mp4' },
     '2138674915750588894': { thumb: '2138674867742584833/img/PPyfLb9-fs-YCc2v.jpg' },
     '2138664138725351654': { thumb: '2138607091711676416/img/BKL_41a-56fI8UYB.jpg' },
+    '2138635380543127665': { poster: 'https://nus-lins-lab.github.io/AgenDexGraspWeb/assets/video/dynamic.jpg',
+      src: 'https://nus-lins-lab.github.io/AgenDexGraspWeb/assets/video/dynamic.mp4' },
     '2138594916179833179': { poster: 'https://hongyuding.site/awesome-lavira/media/d_franka_pnp1.webp',
       src: 'https://hongyuding.site/awesome-lavira/media/d_franka_pnp1.mp4' },
     '2138528279535493449': { thumb: '2138528239484305408/img/NAW4EcYEsn2xVYpe.jpg' },
