@@ -380,6 +380,8 @@ ImageNet 的实验告诉我们，随着外部智能水平的提升，原来觉�
 
 </details>
 
+*仅限仿真。* [宇树 G1](https://github.com/chimeraHHH/unitree-backflip#readme) 用前馈力矩和关节 PD 回放后空翻轨迹，能落地站稳吗？在 MuJoCo 里试了 256 次，[一次也没成功](https://github.com/chimeraHHH/unitree-backflip/blob/13e918217e04b05a4180d13e7deb495b9b402eab/results/real/summary.csv#L57-L67)。加上时变 LQR，每秒修正 500 次，同样的 256 组条件下成功了 253 次。这套控制器还没上过真机。
+
 ### 当前的 RSI 路线是正确的吗？
 
 我理解的 [recursive self-improvement（RSI）](https://www.sciencedirect.com/science/article/pii/S0065245808604180)，就是让 AI 自己发现更合适的结构和算法来改进自己。假如我们已经有了第一代 AGI，让它去做 research，研究怎么造第二代 AGI，那么第二代 AGI 还会是 NN 吗？

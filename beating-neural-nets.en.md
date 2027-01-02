@@ -380,6 +380,8 @@ I don’t have a robot handy, so [I asked people on X to give it a try](https://
 
 </details>
 
+*Simulation only.* Can a [Unitree G1](https://github.com/chimeraHHH/unitree-backflip#readme) land a backflip just by replaying the trajectory? In MuJoCo, replay with feedforward torque and joint PD succeeded in [0 of 256 attempts](https://github.com/chimeraHHH/unitree-backflip/blob/13e918217e04b05a4180d13e7deb495b9b402eab/results/real/summary.csv#L57-L67). With time-varying LQR correcting the motion at 500 Hz, the G1 landed 253 of 256 under the same conditions. The controller hasn’t been tested on hardware.
+
 ### Are we approaching RSI the right way?
 
 By [recursive self-improvement (RSI)](https://www.sciencedirect.com/science/article/pii/S0065245808604180), I mean AI finding better architectures and algorithms to improve itself. Suppose we’ve built the first generation of AGI and we ask it to do the research to build the second. Will the second generation still be a neural network?
