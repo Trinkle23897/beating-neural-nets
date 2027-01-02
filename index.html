@@ -613,7 +613,7 @@ button.switch-language {
     <div class="meta">
       <time datetime="2026-12-24">2026.12.24</time>
       <a href="https://trinkle23897.github.io/tag/ai/" rel="tag">AI</a>
-      <span>44 min read</span>
+      <span>45 min read</span>
       <span class="views" hidden><span data-count="page_pv" data-unit="views"></span></span>
     </div>
   </header>
@@ -1220,7 +1220,7 @@ And why is there still so much room to compress neural nets? My guess is that th
 <td style="text-align: left;"><time datetime="2027-01-01T03:37-08:00">2027-01-01<br/><small>03:37</small></time></td>
 <td style="text-align: left;"><a href="https://x.com/StuYt1111/status/2138962703473344747">S10 on a ramp</a><br/><small>Yutian Zhang et al.</small></td>
 <td style="text-align: left;">HL · <a href="https://github.com/Ytydt-Reuz/heuristic-learning-s10piper/blob/main/s10/motion.py#L60-L79">Heading PD and pitch-based wheel speed</a> on ramps. <a href="https://github.com/Ytydt-Reuz/heuristic-learning-s10piper/blob/main/docs/training.md#how-the-program-moves">Keyframe interpolation</a> for stair ascent.</td>
-<td style="text-align: left;">An operator set the velocity. Six-way motion and each direction on a 30° ramp passed 10/10.</td>
+<td style="text-align: left;">An operator set the velocity by keyboard. Six-way motion, 30° ascent and 30° descent each passed 10/10. The robot ran C++. The team published a Python version.</td>
 <td style="text-align: left;">It climbed and descended 20 cm steps in MuJoCo. On hardware, <a href="https://github.com/Ytydt-Reuz/heuristic-learning-s10piper#zero-shot-hardware-results">0/10</a> each way. No edits yet.</td>
 </tr>
 <tr>
@@ -1269,7 +1269,7 @@ And why is there still so much room to compress neural nets? My guess is that th
 </table></div>
 </details>
 <details class="robot-demos">
-<summary>Manipulation (14 demos)</summary>
+<summary>Manipulation (15 demos)</summary>
 <div aria-label="Time (PT)" class="table-scroll" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -1285,7 +1285,7 @@ And why is there still so much room to compress neural nets? My guess is that th
 <td style="text-align: left;"><time datetime="2026-12-31T20:55-08:00">2026-12-31<br/><small>20:55</small></time></td>
 <td style="text-align: left;"><a href="https://x.com/logiclogic1223/status/2138861594537034179">SO-ARM101 sorting letters</a><br/><small>Aiden Novak</small></td>
 <td style="text-align: left;">HL · OpenCV <a href="https://github.com/AidenNovak/open-heuristic-lab/blob/main/03-heuristic-learning-experiments/exp4-pa-speed-compression/policy.py#L49-L76">template matching</a> for letters, stroke-based grasp selection and <a href="https://github.com/AidenNovak/open-heuristic-lab/blob/main/03-heuristic-learning-experiments/exp4-pa-speed-compression/policy.py#L179-L205">closed-form inverse kinematics</a>.</td>
-<td style="text-align: left;">Red P left, yellow A right. v9 passed <a href="https://x.com/logiclogic1223/status/2138861599721157024">9/10</a> under new tolerances and 7/10 when <a href="https://github.com/AidenNovak/open-heuristic-lab/tree/main/03-heuristic-learning-experiments/exp4-pa-speed-compression">rescored</a> under the old ones.</td>
+<td style="text-align: left;">Red P left, yellow A right. v9 passed <a href="https://x.com/logiclogic1223/status/2138861599721157024">9/10</a> under the new tolerances and <a href="https://github.com/AidenNovak/open-heuristic-lab/blob/main/03-heuristic-learning-experiments/exp4-pa-speed-compression/REPORT.md#L23-L33">7/10 under the old ones</a>. P started left of A every time. <a href="https://github.com/AidenNovak/open-heuristic-lab/blob/main/03-heuristic-learning-experiments/exp4-pa-speed-compression/REPORT.md#L9-L12">Only P needed moving in 8 trials</a>.</td>
 <td style="text-align: left;"><a href="https://github.com/AidenNovak/open-heuristic-lab/blob/main/03-heuristic-learning-experiments/exp4-pa-speed-compression/REPORT.md">v1 passed 20/20 in sim</a> but missed repeatedly on its first real run. The team revised grip points, depth and release. v9 passed 19/20 in sim with different starts.</td>
 </tr>
 <tr>
@@ -1301,6 +1301,13 @@ And why is there still so much room to compress neural nets? My guess is that th
 <td style="text-align: left;">Agent-assisted development. Control algorithm undisclosed.</td>
 <td style="text-align: left;">A humanoid worked on a production line with both arms.</td>
 <td style="text-align: left;">The author mentioned <a href="https://x.com/hinorthman/status/2138936166502347023">sensor noise</a> without reporting a measurement or fix.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><time datetime="2026-12-31T07:50-08:00">2026-12-31<br/><small>07:50</small></time></td>
+<td style="text-align: left;"><a href="https://x.com/Janebek_EE/status/2138664138725351654">Bimanual test tube insertion</a><br/><small>Jianibieke Adalibieke</small></td>
+<td style="text-align: left;">HL · The arms reset each trial by removing the tubes, turning the rack to a random angle and checking its pose.</td>
+<td style="text-align: left;">The author reports 50/50 on consecutive trials with a frozen policy and random layouts. I couldn’t find public code or trial logs.</td>
+<td style="text-align: left;">The first version passed 19/20 in Isaac Sim and 0/2 on hardware. The agent revised the Python code using logs from the real arms.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><time datetime="2026-12-31T03:15-08:00">2026-12-31<br/><small>03:15</small></time></td>
@@ -1369,7 +1376,7 @@ And why is there still so much room to compress neural nets? My guess is that th
 <td style="text-align: left;"><time datetime="2026-12-29T08:53-08:00">2026-12-29<br/><small>08:53</small></time></td>
 <td style="text-align: left;"><a href="https://x.com/sharpricha65871/status/2137955092813005272">SO-101 slot insertion</a><br/><small>sharp richard</small></td>
 <td style="text-align: left;">HL · <a href="https://x.com/sharpricha65871/status/2137955909754331355">Two cameras</a> spot the empty slot by its shadow. <a href="https://xuyangzz.github.io/projects/so101-slot-swap.en.html">Friction feedforward and joint feedback</a>, no force sensor.</td>
-<td style="text-align: left;">Moved a bar between slots with 1 mm clearance per side. <a href="https://x.com/sharpricha65871/status/2138831196859846866">30/30</a> round trips.</td>
+<td style="text-align: left;">Moved a bar between slots with 1 mm clearance per side. The early demo logged <a href="https://x.com/sharpricha65871/status/2138831196859846866">30/30</a> round trips. On <a href="https://github.com/XuyangZz/heuristic-learning-swap-stack-so101/blob/main/docs/results.md#L10-L20">10 random layouts near the base</a>, v1.1 passed <a href="https://github.com/XuyangZz/heuristic-learning-swap-stack-so101/blob/main/results/20261230_223903_slot_swap/report.md">10/10 in sim and 9/10 on hardware</a>. A control page restart interrupted trial 3, which counted as a failure.</td>
 <td style="text-align: left;">Shoulder and elbow friction was <a href="https://x.com/sharpricha65871/status/2138531036493475948">~3× the estimate</a>. Simulating a sticky elbow exposed the problem (23/49). The new policy <a href="https://xuyangzz.github.io/essays/so101-sim-to-real.html">holds the elbow still near the box</a> and passed <a href="https://x.com/sharpricha65871/status/2138831196859846866">416/416</a> in sim.</td>
 </tr>
 <tr>
@@ -1777,7 +1784,7 @@ cd "$(mktemp -d)"
     <div class="meta">
       <time datetime="2026-12-24">2026.12.24</time>
       <a href="https://trinkle23897.github.io/tag/ai/" rel="tag">AI</a>
-      <span>约 34 分钟</span>
+      <span>约 35 分钟</span>
       <span class="views" hidden><span data-count="page_pv" data-unit="次阅读"></span></span>
     </div>
   </header>
@@ -2384,7 +2391,7 @@ for c in range(1000):
 <td style="text-align: left;"><time datetime="2027-01-01T03:37-08:00">2027-01-01<br/><small>03:37</small></time></td>
 <td style="text-align: left;"><a href="https://x.com/StuYt1111/status/2138962703473344747">S10 上下坡</a><br/><small>Yutian Zhang 等</small></td>
 <td style="text-align: left;">HL · <a href="https://github.com/Ytydt-Reuz/heuristic-learning-s10piper/blob/main/s10/motion.py#L60-L79">航向 PD</a> 纠偏，坡上按倾角调轮速，上台阶按<a href="https://github.com/Ytydt-Reuz/heuristic-learning-s10piper/blob/main/docs/training.md#how-the-program-moves">关键帧插值</a>。</td>
-<td style="text-align: left;">人给速度指令。六向移动、30° 上坡和下坡各 10/10。</td>
+<td style="text-align: left;">人用键盘给速度指令。六向移动、30° 上坡和下坡各 10/10。真机跑 C++，公开的是 Python 版。</td>
 <td style="text-align: left;">20 cm 台阶在 MuJoCo 里能上下，真机上下各 <a href="https://github.com/Ytydt-Reuz/heuristic-learning-s10piper#zero-shot-hardware-results">0/10</a>。没改过策略，台阶还没解决。</td>
 </tr>
 <tr>
@@ -2433,7 +2440,7 @@ for c in range(1000):
 </table></div>
 </details>
 <details class="robot-demos">
-<summary>Manipulation（14 组）</summary>
+<summary>Manipulation（15 组）</summary>
 <div aria-label="时间 (PT)" class="table-scroll" role="region" tabindex="0"><table>
 <thead>
 <tr>
@@ -2449,7 +2456,7 @@ for c in range(1000):
 <td style="text-align: left;"><time datetime="2026-12-31T20:55-08:00">2026-12-31<br/><small>20:55</small></time></td>
 <td style="text-align: left;"><a href="https://x.com/logiclogic1223/status/2138861594537034179">SO-ARM101 排字母</a><br/><small>Aiden Novak</small></td>
 <td style="text-align: left;">HL · OpenCV <a href="https://github.com/AidenNovak/open-heuristic-lab/blob/main/03-heuristic-learning-experiments/exp4-pa-speed-compression/policy.py#L49-L76">模板匹配</a>认字母，按笔画选抓点，<a href="https://github.com/AidenNovak/open-heuristic-lab/blob/main/03-heuristic-learning-experiments/exp4-pa-speed-compression/policy.py#L179-L205">解析逆运动学</a>算关节角。</td>
-<td style="text-align: left;">红 P 放左，黄 A 放右。v9 <a href="https://x.com/logiclogic1223/status/2138861599721157024">连跑 10 局</a>，新标准 9/10，<a href="https://github.com/AidenNovak/open-heuristic-lab/tree/main/03-heuristic-learning-experiments/exp4-pa-speed-compression">按旧标准复核</a> 7/10。</td>
+<td style="text-align: left;">红 P 放左，黄 A 放右。v9 <a href="https://x.com/logiclogic1223/status/2138861599721157024">连跑 10 局</a>，新标准 9/10，<a href="https://github.com/AidenNovak/open-heuristic-lab/blob/main/03-heuristic-learning-experiments/exp4-pa-speed-compression/REPORT.md#L23-L33">按旧标准重算</a> 7/10。开局 P 都在 A 左边，<a href="https://github.com/AidenNovak/open-heuristic-lab/blob/main/03-heuristic-learning-experiments/exp4-pa-speed-compression/REPORT.md#L9-L12">8 局只需挪 P</a>。</td>
 <td style="text-align: left;"><a href="https://github.com/AidenNovak/open-heuristic-lab/blob/main/03-heuristic-learning-experiments/exp4-pa-speed-compression/REPORT.md">v1 仿真 20/20</a>，真机首局反复抓空。改了抓点、下探高度和松爪动作。v9 仿真 19/20，两边开局不同。</td>
 </tr>
 <tr>
@@ -2465,6 +2472,13 @@ for c in range(1000):
 <td style="text-align: left;">Agent 辅助开发。控制算法未披露。</td>
 <td style="text-align: left;">人形机器人在产线上用双臂作业。</td>
 <td style="text-align: left;">作者提到<a href="https://x.com/hinorthman/status/2138936166502347023">感知噪声</a>，没给误差或改法。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><time datetime="2026-12-31T07:50-08:00">2026-12-31<br/><small>07:50</small></time></td>
+<td style="text-align: left;"><a href="https://x.com/Janebek_EE/status/2138664138725351654">双臂插试管</a><br/><small>Jianibieke Adalibieke</small></td>
+<td style="text-align: left;">HL · 两只机械臂自己拔管、随机转动试管架，检查位置后再跑下一局。</td>
+<td style="text-align: left;">冻结策略后连测 50 个随机布局，作者自报 50/50。未见开源代码或逐局日志。</td>
+<td style="text-align: left;">首版在 Isaac Sim 里 19/20，上真机 0/2。Agent 根据真机日志反复改 Python 代码。</td>
 </tr>
 <tr>
 <td style="text-align: left;"><time datetime="2026-12-31T03:15-08:00">2026-12-31<br/><small>03:15</small></time></td>
@@ -2533,7 +2547,7 @@ for c in range(1000):
 <td style="text-align: left;"><time datetime="2026-12-29T08:53-08:00">2026-12-29<br/><small>08:53</small></time></td>
 <td style="text-align: left;"><a href="https://x.com/sharpricha65871/status/2137955092813005272">SO-101 插槽</a><br/><small>sharp richard</small></td>
 <td style="text-align: left;">HL · <a href="https://x.com/sharpricha65871/status/2137955909754331355">双相机</a>看阴影找空槽，靠<a href="https://xuyangzz.github.io/projects/so101-slot-swap.en.html">摩擦前馈和关节反馈</a>纠偏。无需力传感器。</td>
-<td style="text-align: left;">把薄条在两个槽之间来回搬，单侧间隙 1 mm，<a href="https://x.com/sharpricha65871/status/2138831196859846866">30/30</a>。</td>
+<td style="text-align: left;">把薄条换到另一个槽，单侧间隙 1 mm。早期往返 <a href="https://x.com/sharpricha65871/status/2138831196859846866">30/30</a>。v1.1 在<a href="https://github.com/XuyangZz/heuristic-learning-swap-stack-so101/blob/main/docs/results.zh-CN.md#L9-L15">底座附近随机摆了 10 次</a>，同一批布局<a href="https://github.com/XuyangZz/heuristic-learning-swap-stack-so101/blob/main/results/20261230_223903_slot_swap/report.md">仿真 10/10，真机 9/10</a>。第 3 局因控制页面重启中断，算失败。</td>
 <td style="text-align: left;">肩肘摩擦约为<a href="https://x.com/sharpricha65871/status/2138531036493475948">预估的 3 倍</a>。把肘关节卡顿加回仿真，旧版只过 23/49。新版<a href="https://xuyangzz.github.io/essays/so101-sim-to-real.html">靠近盒子时固定肘关节</a>，仿真过了 <a href="https://x.com/sharpricha65871/status/2138831196859846866">416/416</a>。</td>
 </tr>
 <tr>
