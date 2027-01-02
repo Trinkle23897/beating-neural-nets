@@ -81,6 +81,27 @@ It spins more slowly, at about 26 effective turns a minute instead of 31. The ei
 python unitree/eval.py unitree/355b.py --seed 88000000
 ~~~
 
+## Spin and then hold
+
+[pen_settle.py](pen_settle.py) explores a tradeoff in the pass rule. It uses the initial observation to choose a reach adjustment, follows the eight poses from [1000b.py](1000b.py) for 21 cycles, then holds the third pose until the minute ends. It starts holding after about 21–22 seconds. The timing is fixed by the starting phase. The hand gets no turn counter, diameter or further observations.
+
+On [512 paired drops](pen_settle.csv), the median successful run made 11.1 effective turns with this policy and 30.7 with the 1,000-byte policy. The 1,000-byte policy dropped 28 pens after 23 seconds. The holding policy dropped none that late.
+
+| Pen | 1000b.py | pen_settle.py |
+| --- | ---: | ---: |
+| 14.4 mm | 92 / 128 | 112 / 128 |
+| 16 mm | 123 / 128 | 124 / 128 |
+| 17.6 mm | 123 / 128 | 126 / 128 |
+| 19.2 mm | 113 / 128 | 121 / 128 |
+| All | 451 / 512 (88.1%) | 483 / 512 (94.3%) |
+
+Both policies used seeds 93421128–93421255 at each diameter. These drops were held out during tuning. All four diameters were explored during development. The 16 and 17.6 mm tests use the bundled scenes. For 14.4 and 19.2 mm, [check_settle.py](check_settle.py) resizes the 16 mm cylinder and updates its collision bounds and inertia at the same length and mass. These results used native MuJoCo 3.15.0 on Apple silicon. Contact trajectories may vary across platforms.
+
+~~~sh
+python unitree/eval.py unitree/pen_settle.py --seed 93421128 --trials 128
+python unitree/check_settle.py --workers 4
+~~~
+
 ## Try your own policy
 
 Edit `unitree/mine.py` after copying. Use separate seeds while iterating, then compare the two policies on the same 128 drops.
